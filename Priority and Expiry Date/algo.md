@@ -30,11 +30,18 @@ Adding the expiry date:
 Determing whether the ingredients are consumable or not before the expiry date:
 * Add another data type to the existing general food types list that contains the expiry date, which is named potential early expiry date (pExpiryDate)
 * Using this newly added date, we can calculate when the ingredients is at its Alarming condition, which is before potential early expiry date.
-* Approximating alarming time: 
+* Approximating alarming time:
+
 (expiryDate - firstStoredDate) / (pExpiryDate - firstStoredDate) * (expiryDate - pExpiryDate) = (days before reaching potential expiration)
-E.g: 
+
+E.g:
+
 Expiry Date: 22/10/2026
+
 pExpiry Date: 20/10/2026
+
 First Stored inside the database Date: 7/10/2026
+
 Alarming time: (22 - 7) / (20 - 7) * (22 - 20) = ~2.3 (days before reaching potential expiration => ~18/10/2026)
+
 * This will help as a safe layer to protect users from using ingredients that may have expired before reaching its expiry date and instead use them early on.
