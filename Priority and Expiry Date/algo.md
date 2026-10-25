@@ -5,17 +5,21 @@
 2. Calculate how long before the ingredients expire and put the answer in a condition checking algorithm built for general different types of food ingredients
 
 3. Calculating points based on condition:
+
 If ingredientCondition = Normal, then gives it 0 points. Else if ingredientCondition = Alarming, then gives it -1 points.
 
 4. Check for the ingredients' price and user status
 
 5.  Calculating points based on price:
+
 If userStatus == STATUS and userStatus == highestStatus, then if ingredientPrice >= expensiveBasedOnStatus, then if points == 0, then gives it (ingredientPrice/expensiveBasedOnStatus) points, else if points == -1, multiply by the same number.
 
 6. Prioritizing based on scenarios:
+
 If ingredientPoints  < 0, then put it in First Priority list, else if ingredientsPoints > 0, then put it in Expensive list, else if ingredientsPoints == 0, put it in Normal list
 
 7. Prioritizing based on points:
+
 *Using insertion sort, we will sort ingredients in the First Priority and Expensive lists from 0 to n - 1, so the result is 0 as the most expensive and n - 1 as the least*
 
 # Logic for expiry date
