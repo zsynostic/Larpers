@@ -1,0 +1,18 @@
+# 1. API KEYS SECURITY
+.env
+*.env
+secrets.json
+
+# 2. PYTHON VIRTUAL ENVIRONMENT
+venv/
+env/
+.venv/
+
+# 3. PYTHON JUNK FILES
+_pycache_/
+*.pyc
+
+# 4. OPERATING SYSTEM TEMPORARY FILES
+.DS_Store
+Thumbs.db
+.vscode/
