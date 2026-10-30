@@ -1,0 +1,103 @@
+{
+  "version": "1.0",
+  "last_updated": "2026-10-31",
+  "purpose": "Bảng tra hạn sử dụng mặc định, dùng khi hóa đơn hoặc người dùng không cung cấp ngày hết hạn. Router tra theo food_type rồi gán expiry_date = purchase_date + default_shelf_life_days.",
+  "color_thresholds": {
+    "red_max_days": 1,
+    "yellow_max_days": 3,
+    "note": "Còn <= red_max_days: khẩn cấp; <= yellow_max_days: cần ăn sớm; > yellow_max_days: an toàn"
+  },
+  "rules": [
+    {
+      "food_type": "rau ăn lá",
+      "default_shelf_life_days": 3,
+      "storage": "tủ mát",
+      "keywords": ["rau muống", "mồng tơi", "xà lách", "cải ngọt", "rau thơm", "ngò rí", "hành lá", "rau thơm các loại"],
+      "examples": ["rau muống", "mồng tơi", "xà lách"]
+    },
+    {
+      "food_type": "giá đỗ và rau mầm",
+      "default_shelf_life_days": 2,
+      "storage": "tủ mát",
+      "keywords": ["giá đỗ", "giá", "rau mầm"],
+      "examples": ["giá đỗ"]
+    },
+    {
+      "food_type": "rau củ quả",
+      "default_shelf_life_days": 7,
+      "storage": "tủ mát",
+      "keywords": ["cà chua", "bí đỏ", "dưa leo", "ớt", "bắp cải", "súp lơ", "nấm", "khổ qua"],
+      "examples": ["cà chua", "bí đỏ", "dưa leo"]
+    },
+    {
+      "food_type": "củ",
+      "default_shelf_life_days": 14,
+      "storage": "nhiệt độ phòng, nơi khô ráo",
+      "keywords": ["khoai tây", "cà rốt", "hành tây", "tỏi", "gừng", "hành tím"],
+      "examples": ["khoai tây", "cà rốt", "hành tây"]
+    },
+    {
+      "food_type": "thịt tươi",
+      "default_shelf_life_days": 2,
+      "storage": "tủ mát",
+      "keywords": ["thịt heo", "thịt bò", "thịt gà", "đùi gà", "cánh gà", "thịt xay"],
+      "examples": ["thịt heo ba chỉ", "thịt bò", "thịt heo xay"]
+    },
+    {
+      "food_type": "hải sản tươi",
+      "default_shelf_life_days": 2,
+      "storage": "tủ mát",
+      "keywords": ["tôm", "cá", "mực", "nghêu", "cua"],
+      "examples": ["tôm", "cá basa"]
+    },
+    {
+      "food_type": "trứng",
+      "default_shelf_life_days": 14,
+      "storage": "tủ mát",
+      "keywords": ["trứng gà", "trứng vịt", "trứng cút"],
+      "examples": ["trứng gà"]
+    },
+    {
+      "food_type": "đậu phụ và thực phẩm chế biến tươi",
+      "default_shelf_life_days": 3,
+      "storage": "tủ mát",
+      "keywords": ["đậu phụ", "chả lụa", "giò", "tôfu"],
+      "examples": ["đậu phụ", "chả lụa"]
+    },
+    {
+      "food_type": "thực phẩm đông lạnh",
+      "default_shelf_life_days": 30,
+      "storage": "ngăn đông",
+      "keywords": ["cá đông lạnh", "tôm đông lạnh", "xúc xích", "chả đông lạnh"],
+      "examples": ["cá đông lạnh", "xúc xích"]
+    },
+    {
+      "food_type": "thực phẩm đóng gói khô",
+      "default_shelf_life_days": 180,
+      "storage": "nhiệt độ phòng",
+      "keywords": ["mì gói", "bún khô", "hủ tiếu khô", "bột chiên xù chưa mở"],
+      "examples": ["mì gói", "bột chiên xù"]
+    },
+    {
+      "food_type": "gia vị và dầu ăn",
+      "default_shelf_life_days": 365,
+      "storage": "nhiệt độ phòng",
+      "keywords": ["muối", "đường", "tiêu", "nước mắm", "dầu ăn", "nước tương", "tương cà", "hạt nêm"],
+      "examples": ["muối", "nước mắm", "dầu ăn"]
+    },
+    {
+      "food_type": "trái cây",
+      "default_shelf_life_days": 5,
+      "storage": "tủ mát",
+      "keywords": ["cam", "táo", "xoài", "chuối", "dứa", "dưa hấu"],
+      "examples": ["cam", "chuối"]
+    },
+    {
+      "food_type": "thức ăn đã nấu",
+      "default_shelf_life_days": 2,
+      "storage": "tủ mát",
+      "keywords": ["cơm nguội", "món ăn nấu chín", "thức ăn thừa"],
+      "examples": ["cơm nguội"]
+    }
+  ]
+}
