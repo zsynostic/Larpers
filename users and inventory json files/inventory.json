@@ -1,0 +1,26 @@
+[
+    {
+        "name": "Tomato",
+        "quantity": [3, "pieces"],
+        "weight_total": 0.45,
+        "input_date": "30-10-2026",
+        "expiry_date": "05-11-2026",
+        "price": 15000
+    },
+    {
+        "name": "Milk",
+        "quantity": [2, "cartons"],
+        "weight_total": 2.0,
+        "input_date": "30-10-2026",
+        "expiry_date": "06-11-2026",
+        "price": 72000
+    },
+    {
+        "name": "Sugar",
+        "quantity": null,
+        "weight_total": null,
+        "input_date": "15-10-2026",
+        "expiry_date": "15-10-2027",
+        "price": 26000
+    }
+]

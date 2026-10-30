@@ -1,0 +1,20 @@
+[
+    {
+        "name": "Pewdiepie",
+        "weight": 65.5,
+        "birthday": "25-05-2000",
+        "gender": "Male",
+        "allergies": ["Seafood", "Peanut"],
+        "type": "Student",
+        "medical_history": ["Diabetes", "Low blood pressure"]
+    },
+    {
+        "name": "William Afton",
+        "weight": 48.2,
+        "birthday": "22-11-1992",
+        "gender": "Female",
+        "allergies": [],
+        "type": "Middle Class Worker",
+        "medical_history": ["Asthma"]
+    }
+]
