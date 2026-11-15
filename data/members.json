@@ -1,0 +1,30 @@
+[
+  {
+    "id": "m_01",
+    "name": "Thành viên 1",
+    "allergens": ["Tôm"],
+    "diet": ["chay"],
+    "health_risks": []
+  },
+  {
+    "id": "m_02",
+    "name": "Ông Nội",
+    "allergens": [],
+    "diet": [],
+    "health_risks": ["gout"]
+  },
+  {
+    "id": "m_03",
+    "name": "Bà Nội",
+    "allergens": [],
+    "diet": [],
+    "health_risks": ["tieu_duong"]
+  },
+  {
+    "id": "m_04",
+    "name": "Bé Bi",
+    "allergens": ["Tôm"],
+    "diet": [],
+    "health_risks": []
+  }
+]
