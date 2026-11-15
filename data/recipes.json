@@ -1,630 +1,255 @@
 [
   {
-    "id": "R001",
-    "name": "Trứng chiên cà chua",
-    "servings": 2,
-    "cooking_minutes": 15,
-    "estimated_cost_vnd": 15000,
-    "diet_tags": ["meat"],
-    "allergens": ["trứng gà"],
-    "ingredients": [
-      {"name": "trứng gà", "quantity": 3, "unit": "quả"},
-      {"name": "cà chua", "quantity": 2, "unit": "quả"},
-      {"name": "hành lá", "quantity": 2, "unit": "nhánh"},
-      {"name": "dầu ăn", "quantity": 2, "unit": "thìa"},
-      {"name": "nước mắm", "quantity": 1, "unit": "thìa"}
+    "id": "r01",
+    "name": "Cà chua trứng đậu phụ",
+    "prep_time_min": 25,
+    "is_vegetarian": true,
+    "risk_tags": [],
+    "req": [
+      { "name": "Cà chua", "amount": 2, "unit": "quả" },
+      { "name": "Trứng gà", "amount": 2, "unit": "quả" },
+      { "name": "Đậu phụ", "amount": 1, "unit": "bìa" },
+      { "name": "Hành lá", "amount": 2, "unit": "nhánh" }
+    ],
+    "opt": [
+      { "name": "Tỏi", "amount": 2, "unit": "tép" },
+      { "name": "Dầu ăn", "amount": 1, "unit": "muỗng canh" },
+      { "name": "Hạt nêm chay", "amount": 1, "unit": "muỗng cà phê" }
     ],
     "steps": [
-      "Đập trứng đánh tan với chút nước mắm",
-      "Phi thơm hành, cho cà chua vào xào mềm",
-      "Đổ trứng vào chiên chung, đảo đều, nêm nếm"
+      "Cắt đậu phụ thành miếng vuông vừa ăn, chiên vàng đều hai mặt rồi vớt ra đĩa.",
+      "Rửa sạch cà chua, bổ múi cau; đánh tan trứng gà với chút gia vị; thái nhỏ hành lá.",
+      "Phi thơm tỏi, cho cà chua vào xào mềm ra nước sốt rồi thả đậu phụ vào đảo nhẹ.",
+      "Rưới từ từ trứng gà đã đánh vào chảo, đảo đều cho trứng quyện sốt, rắc hành lá và tắt bếp."
     ]
   },
   {
-    "id": "R002",
-    "name": "Cơm chiên trứng",
-    "servings": 2,
-    "cooking_minutes": 25,
-    "estimated_cost_vnd": 18000,
-    "diet_tags": ["meat"],
-    "allergens": ["trứng gà"],
-    "ingredients": [
-      {"name": "gạo tẻ", "quantity": 200, "unit": "g"},
-      {"name": "trứng gà", "quantity": 2, "unit": "quả"},
-      {"name": "hành lá", "quantity": 2, "unit": "nhánh"},
-      {"name": "dầu ăn", "quantity": 2, "unit": "thìa"},
-      {"name": "nước mắm", "quantity": 1, "unit": "thìa"}
+    "id": "r02",
+    "name": "Canh cà chua trứng",
+    "prep_time_min": 15,
+    "is_vegetarian": true,
+    "risk_tags": [],
+    "req": [
+      { "name": "Cà chua", "amount": 2, "unit": "quả" },
+      { "name": "Trứng gà", "amount": 2, "unit": "quả" }
+    ],
+    "opt": [
+      { "name": "Hành lá", "amount": 2, "unit": "nhánh" },
+      { "name": "Ngò rí", "amount": 1, "unit": "nhánh" },
+      { "name": "Dầu ăn", "amount": 1, "unit": "muỗng cà phê" }
     ],
     "steps": [
-      "Nấu cơm, để nguội cho tơi",
-      "Đánh trứng chiên sơ rồi cắt nhỏ",
-      "Trộn cơm, trứng, hành lá, nêm nước mắm, đảo trên lửa lớn"
+      "Cà chua rửa sạch, thái múi cau; trứng gà đập ra bát đánh tan; hành lá thái nhỏ.",
+      "Xào sơ cà chua với chút dầu ăn và muối cho mềm và lên màu đẹp.",
+      "Đổ khoảng 600ml nước vào đun sôi, sau đó rót từ từ trứng gà vào khuấy nhẹ tạo vân mây.",
+      "Nêm nếm lại gia vị vừa ăn, thêm hành lá, ngò rí rồi tắt bếp."
     ]
   },
   {
-    "id": "R003",
-    "name": "Canh cà chua nấu trứng",
-    "servings": 2,
-    "cooking_minutes": 15,
-    "estimated_cost_vnd": 14000,
-    "diet_tags": ["meat"],
-    "allergens": ["trứng gà"],
-    "ingredients": [
-      {"name": "trứng gà", "quantity": 2, "unit": "quả"},
-      {"name": "cà chua", "quantity": 3, "unit": "quả"},
-      {"name": "hành lá", "quantity": 2, "unit": "nhánh"},
-      {"name": "nước mắm", "quantity": 1, "unit": "thìa"},
-      {"name": "muối", "quantity": 1, "unit": "thìa cà phê"}
+    "id": "r03",
+    "name": "Trứng chiên hành",
+    "prep_time_min": 10,
+    "is_vegetarian": true,
+    "risk_tags": [],
+    "req": [
+      { "name": "Trứng gà", "amount": 3, "unit": "quả" },
+      { "name": "Hành lá", "amount": 2, "unit": "nhánh" }
+    ],
+    "opt": [
+      { "name": "Tiêu xay", "amount": 1, "unit": "nhúm" },
+      { "name": "Dầu ăn", "amount": 1, "unit": "muỗng canh" }
     ],
     "steps": [
-      "Cà chua bổ múi, xào sơ với chút dầu",
-      "Thêm nước, đun sôi 5 phút",
-      "Đổ trứng đánh tan vào, khuấy đều, nêm nước mắm"
+      "Đập trứng gà vào tô, thêm hành lá thái nhỏ, chút muối và tiêu xay rồi đánh đều.",
+      "Làm nóng chảo với dầu ăn trên lửa vừa, đổ hỗn hợp trứng vào dàn đều.",
+      "Chiên vàng mặt dưới rồi lật mặt chiên thêm 1-2 phút cho chín đều, cắt miếng vừa ăn."
     ]
   },
   {
-    "id": "R004",
-    "name": "Rau muống xào tỏi",
-    "servings": 2,
-    "cooking_minutes": 10,
-    "estimated_cost_vnd": 10000,
-    "diet_tags": ["vegetarian_ok"],
-    "allergens": [],
-    "ingredients": [
-      {"name": "rau muống", "quantity": 300, "unit": "g"},
-      {"name": "tỏi", "quantity": 3, "unit": "tép"},
-      {"name": "dầu ăn", "quantity": 2, "unit": "thìa"},
-      {"name": "nước mắm", "quantity": 1, "unit": "thìa"}
-    ],
-    "steps": [
-      "Rau muống nhặt, rửa, để ráo",
-      "Phi tỏi với dầu trên lửa lớn",
-      "Cho rau vào xào nhanh, nêm nước mắm, tắt bếp"
-    ]
-  },
-  {
-    "id": "R005",
+    "id": "r04",
     "name": "Đậu phụ sốt cà chua",
-    "servings": 2,
-    "cooking_minutes": 15,
-    "estimated_cost_vnd": 12000,
-    "diet_tags": ["vegetarian"],
-    "allergens": ["đậu phụ"],
-    "ingredients": [
-      {"name": "đậu phụ", "quantity": 2, "unit": "miếng"},
-      {"name": "cà chua", "quantity": 2, "unit": "quả"},
-      {"name": "hành lá", "quantity": 2, "unit": "nhánh"},
-      {"name": "nước mắm", "quantity": 1, "unit": "thìa"},
-      {"name": "đường", "quantity": 1, "unit": "thìa"},
-      {"name": "dầu ăn", "quantity": 2, "unit": "thìa"}
+    "prep_time_min": 20,
+    "is_vegetarian": true,
+    "risk_tags": [],
+    "req": [
+      { "name": "Đậu phụ", "amount": 2, "unit": "bìa" },
+      { "name": "Cà chua", "amount": 2, "unit": "quả" }
+    ],
+    "opt": [
+      { "name": "Hành lá", "amount": 2, "unit": "nhánh" },
+      { "name": "Nước tương", "amount": 1, "unit": "muỗng canh" }
     ],
     "steps": [
-      "Đậu phụ cắt miếng, chiên vàng",
-      "Cà chua xào nhừ thành sốt",
-      "Cho đậu vào rim 5 phút, nêm đường, nước mắm"
+      "Đậu phụ cắt miếng chữ nhật vừa ăn, chiên vàng giòn các mặt.",
+      "Cà chua băm nhỏ hoặc thái hạt lựu, xào nhuyễn với chút nước tương và đường tạo sốt.",
+      "Cho đậu phụ vào rim lửa nhỏ 5 phút cho thấm đều sốt, rắc hành lá trước khi dọn ra."
     ]
   },
   {
-    "id": "R006",
-    "name": "Trứng chiên hành lá",
-    "servings": 2,
-    "cooking_minutes": 10,
-    "estimated_cost_vnd": 10000,
-    "diet_tags": ["meat"],
-    "allergens": ["trứng gà"],
-    "ingredients": [
-      {"name": "trứng gà", "quantity": 3, "unit": "quả"},
-      {"name": "hành lá", "quantity": 3, "unit": "nhánh"},
-      {"name": "dầu ăn", "quantity": 2, "unit": "thìa"},
-      {"name": "nước mắm", "quantity": 1, "unit": "thìa"}
+    "id": "r05",
+    "name": "Canh rau cải nấu đậu phụ",
+    "prep_time_min": 15,
+    "is_vegetarian": true,
+    "risk_tags": [],
+    "req": [
+      { "name": "Rau cải xanh", "amount": 200, "unit": "g" },
+      { "name": "Đậu phụ", "amount": 1, "unit": "bìa" }
+    ],
+    "opt": [
+      { "name": "Gừng tươi", "amount": 3, "unit": "lát" },
+      { "name": "Hạt nêm chay", "amount": 1, "unit": "muỗng cà phê" }
     ],
     "steps": [
-      "Đánh trứng với hành lá cắt nhỏ",
-      "Chiên trên chảo dầu nóng",
-      "Lật mặt, gấp lại, cắt miếng vừa ăn"
+      "Rau cải xanh rửa sạch, cắt khúc 3cm; đậu phụ cắt miếng vuông nhỏ.",
+      "Đun sôi 700ml nước cùng vài lát gừng đập dập, thả đậu phụ vào nấu 2 phút.",
+      "Cho rau cải xanh vào nấu sôi bùng lại, nêm gia vị vừa ăn rồi tắt bếp để rau giữ màu xanh."
     ]
   },
   {
-    "id": "R007",
-    "name": "Canh mồng tơi tỏi",
-    "servings": 2,
-    "cooking_minutes": 10,
-    "estimated_cost_vnd": 8000,
-    "diet_tags": ["vegetarian_ok"],
-    "allergens": [],
-    "ingredients": [
-      {"name": "mồng tơi", "quantity": 200, "unit": "g"},
-      {"name": "tỏi", "quantity": 2, "unit": "tép"},
-      {"name": "dầu ăn", "quantity": 1, "unit": "thìa"},
-      {"name": "nước mắm", "quantity": 1, "unit": "thìa"}
+    "id": "r06",
+    "name": "Đậu phụ chiên sả ớt",
+    "prep_time_min": 20,
+    "is_vegetarian": true,
+    "risk_tags": [],
+    "req": [
+      { "name": "Đậu phụ", "amount": 2, "unit": "bìa" },
+      { "name": "Sả", "amount": 2, "unit": "cây" },
+      { "name": "Ớt tươi", "amount": 1, "unit": "quả" }
+    ],
+    "opt": [
+      { "name": "Dầu ăn", "amount": 2, "unit": "muỗng canh" },
+      { "name": "Muối", "amount": 1, "unit": "muỗng cà phê" }
     ],
     "steps": [
-      "Mồng tơi nhặt, rửa sạch",
-      "Đun sôi nước với chút dầu, tỏi",
-      "Cho rau vào, nêm nước mắm, tắt bếp"
+      "Sả và ớt băm nhuyễn; đậu phụ cắt miếng vừa ăn, thấm khô nước.",
+      "Chiên đậu phụ vàng giòn hai mặt rồi vớt ra giấy thấm dầu.",
+      "Phi thơm sả ớt băm với chút muối, trút đậu phụ vào xóc đều tay cho sả bám quanh miếng đậu."
     ]
   },
   {
-    "id": "R008",
-    "name": "Súp lơ xanh xào tỏi",
-    "servings": 2,
-    "cooking_minutes": 15,
-    "estimated_cost_vnd": 15000,
-    "diet_tags": ["vegetarian_ok"],
-    "allergens": [],
-    "ingredients": [
-      {"name": "súp lơ xanh", "quantity": 300, "unit": "g"},
-      {"name": "tỏi", "quantity": 3, "unit": "tép"},
-      {"name": "dầu ăn", "quantity": 2, "unit": "thìa"},
-      {"name": "nước mắm", "quantity": 1, "unit": "thìa"}
+    "id": "r07",
+    "name": "Cá thu sốt cà chua",
+    "prep_time_min": 30,
+    "is_vegetarian": false,
+    "risk_tags": ["gout"],
+    "req": [
+      { "name": "Cá thu", "amount": 300, "unit": "g" },
+      { "name": "Cà chua", "amount": 2, "unit": "quả" }
+    ],
+    "opt": [
+      { "name": "Hành lá", "amount": 2, "unit": "nhánh" },
+      { "name": "Thì là", "amount": 2, "unit": "nhánh" },
+      { "name": "Nước mắm", "amount": 1, "unit": "muỗng canh" }
     ],
     "steps": [
-      "Súp lơ tách nhánh, chần sơ nước sôi",
-      "Phi tỏi, xào súp lơ trên lửa lớn",
-      "Nêm nước mắm, thêm chút nước, đậy 3 phút"
+      "Cá thu rửa sạch, thấm khô, chiên sơ hai mặt cho thịt cá săn lại.",
+      "Cà chua thái múi cau, xào mềm với hành tím và nước mắm thành hỗn hợp sốt sệt.",
+      "Xếp cá thu vào chảo sốt, rim lửa nhỏ 10 phút cho thấm vị, rắc hành lá và thì là."
     ]
   },
   {
-    "id": "R009",
-    "name": "Cá basa kho tộ",
-    "servings": 2,
-    "cooking_minutes": 30,
-    "estimated_cost_vnd": 35000,
-    "diet_tags": ["meat"],
-    "allergens": ["cá basa"],
-    "ingredients": [
-      {"name": "cá basa", "quantity": 300, "unit": "g"},
-      {"name": "tỏi", "quantity": 3, "unit": "tép"},
-      {"name": "hành tím", "quantity": 2, "unit": "củ"},
-      {"name": "ớt", "quantity": 1, "unit": "quả"},
-      {"name": "nước mắm", "quantity": 3, "unit": "thìa"},
-      {"name": "đường", "quantity": 2, "unit": "thìa"},
-      {"name": "dầu ăn", "quantity": 2, "unit": "thìa"}
+    "id": "r08",
+    "name": "Canh chua cá lóc",
+    "prep_time_min": 35,
+    "is_vegetarian": false,
+    "risk_tags": [],
+    "req": [
+      { "name": "Cá lóc", "amount": 350, "unit": "g" },
+      { "name": "Cà chua", "amount": 2, "unit": "quả" },
+      { "name": "Dứa", "amount": 100, "unit": "g" }
+    ],
+    "opt": [
+      { "name": "Giá đỗ", "amount": 100, "unit": "g" },
+      { "name": "Me chua", "amount": 20, "unit": "g" },
+      { "name": "Ngò gai", "amount": 2, "unit": "nhánh" }
     ],
     "steps": [
-      "Cá ướp nước mắm, đường, hành tím, tỏi 15 phút",
-      "Cho cá vào nồi, thêm nước xâm xấp",
-      "Kho lửa nhỏ 20 phút, thêm ớt"
+      "Cá lóc làm sạch, cắt khứa vừa ăn; cà chua bổ múi cau; dứa thái lát mỏng.",
+      "Đun sôi nước dùng, dầm me lấy nước chua, cho cá lóc vào nấu chín tới.",
+      "Thả cà chua, dứa và giá đỗ vào nấu thêm 3 phút, nêm nước mắm, đường và rắc ngò gai."
     ]
   },
   {
-    "id": "R010",
+    "id": "r09",
+    "name": "Tôm rim thịt ba chỉ",
+    "prep_time_min": 25,
+    "is_vegetarian": false,
+    "risk_tags": ["gout"],
+    "req": [
+      { "name": "Tôm", "amount": 200, "unit": "g" },
+      { "name": "Thịt ba chỉ", "amount": 200, "unit": "g" }
+    ],
+    "opt": [
+      { "name": "Hành lá", "amount": 2, "unit": "nhánh" },
+      { "name": "Nước mắm", "amount": 1, "unit": "muỗng canh" },
+      { "name": "Đường", "amount": 1, "unit": "muỗng canh" }
+    ],
+    "steps": [
+      "Tôm cắt râu, rửa sạch; thịt ba chỉ thái miếng mỏng vừa ăn.",
+      "Đảo thịt ba chỉ trên lửa vừa cho ra bớt mỡ và xém cạnh.",
+      "Cho tôm vào đảo săn, nêm nước mắm, đường và nước màu, rim nhỏ lửa tới khi nước sốt sánh kẹo."
+    ]
+  },
+  {
+    "id": "r10",
     "name": "Thịt kho trứng",
-    "servings": 2,
-    "cooking_minutes": 45,
-    "estimated_cost_vnd": 40000,
-    "diet_tags": ["meat"],
-    "allergens": ["trứng gà"],
-    "ingredients": [
-      {"name": "thịt heo ba chỉ", "quantity": 300, "unit": "g"},
-      {"name": "trứng gà", "quantity": 3, "unit": "quả"},
-      {"name": "nước mắm", "quantity": 3, "unit": "thìa"},
-      {"name": "đường", "quantity": 2, "unit": "thìa"},
-      {"name": "hành tím", "quantity": 2, "unit": "củ"},
-      {"name": "tiêu", "quantity": 1, "unit": "thìa cà phê"}
+    "prep_time_min": 45,
+    "is_vegetarian": false,
+    "risk_tags": ["gout"],
+    "req": [
+      { "name": "Thịt ba chỉ", "amount": 400, "unit": "g" },
+      { "name": "Trứng gà", "amount": 4, "unit": "quả" }
+    ],
+    "opt": [
+      { "name": "Nước dừa tươi", "amount": 300, "unit": "ml" },
+      { "name": "Nước mắm", "amount": 2, "unit": "muỗng canh" },
+      { "name": "Hành tím", "amount": 2, "unit": "củ" }
     ],
     "steps": [
-      "Thịt cắt miếng, ướp hành tím, nước mắm",
-      "Đun đường ra màu cánh gián, cho thịt vào đảo",
-      "Thêm nước, kho 25 phút, cho trứng luộc vào kho chung"
+      "Thịt ba chỉ cắt khối vuông 3cm, chần sơ nước sôi; trứng gà luộc chín bóc vỏ.",
+      "Ướp thịt với hành tím băm, nước mắm, đường và chút nước màu trong 15 phút.",
+      "Đảo săn thịt rồi đổ nước dừa tươi ngập mặt, cho trứng vào kho lửa riu riu 30 phút cho mềm rục."
     ]
   },
   {
-    "id": "R011",
-    "name": "Bò xào tỏi",
-    "servings": 2,
-    "cooking_minutes": 20,
-    "estimated_cost_vnd": 45000,
-    "diet_tags": ["meat"],
-    "allergens": [],
-    "ingredients": [
-      {"name": "thịt bò", "quantity": 250, "unit": "g"},
-      {"name": "tỏi", "quantity": 4, "unit": "tép"},
-      {"name": "dầu ăn", "quantity": 2, "unit": "thìa"},
-      {"name": "nước mắm", "quantity": 1, "unit": "thìa"},
-      {"name": "tiêu", "quantity": 1, "unit": "thìa cà phê"}
+    "id": "r11",
+    "name": "Thịt heo xào rau cải",
+    "prep_time_min": 15,
+    "is_vegetarian": false,
+    "risk_tags": [],
+    "req": [
+      { "name": "Thịt heo", "amount": 200, "unit": "g" },
+      { "name": "Rau cải xanh", "amount": 250, "unit": "g" }
+    ],
+    "opt": [
+      { "name": "Tỏi", "amount": 3, "unit": "tép" },
+      { "name": "Dầu hào", "amount": 1, "unit": "muỗng canh" }
     ],
     "steps": [
-      "Bò thái mỏng, ướp tỏi bằm, nước mắm 10 phút",
-      "Phi tỏi trên chảo rất nóng",
-      "Xào bò nhanh 2 phút, tắt bếp"
+      "Thịt heo thái lát mỏng, ướp chút dầu hào và tiêu; rau cải xanh rửa sạch cắt khúc.",
+      "Phi thơm tỏi, cho thịt heo vào xào nhanh tay trên lửa lớn cho vừa chín tới rồi trút ra đĩa.",
+      "Cho rau cải vào chảo đảo đều 2 phút, đổ thịt heo lại đảo chung và tắt bếp."
     ]
   },
   {
-    "id": "R012",
-    "name": "Bò xào hành tây",
-    "servings": 2,
-    "cooking_minutes": 20,
-    "estimated_cost_vnd": 45000,
-    "diet_tags": ["meat"],
-    "allergens": ["nước tương"],
-    "ingredients": [
-      {"name": "thịt bò", "quantity": 200, "unit": "g"},
-      {"name": "hành tây", "quantity": 1, "unit": "củ"},
-      {"name": "tỏi", "quantity": 3, "unit": "tép"},
-      {"name": "nước tương", "quantity": 2, "unit": "thìa"},
-      {"name": "dầu ăn", "quantity": 2, "unit": "thìa"}
+    "id": "r12",
+    "name": "Cơm chiên trứng",
+    "prep_time_min": 15,
+    "is_vegetarian": true,
+    "risk_tags": ["tieu_duong"],
+    "req": [
+      { "name": "Cơm nguội", "amount": 2, "unit": "chén" },
+      { "name": "Trứng gà", "amount": 2, "unit": "quả" }
+    ],
+    "opt": [
+      { "name": "Hành lá", "amount": 2, "unit": "nhánh" },
+      { "name": "Cà rốt", "amount": 50, "unit": "g" },
+      { "name": "Nước tương", "amount": 1, "unit": "muỗng canh" }
     ],
     "steps": [
-      "Bò thái mỏng, ướp tỏi, tiêu",
-      "Xào bò chín tái, múc ra",
-      "Xào hành tây, cho bò trở lại, nêm nước tương"
-    ]
-  },
-  {
-    "id": "R013",
-    "name": "Gà xào sả ớt",
-    "servings": 2,
-    "cooking_minutes": 25,
-    "estimated_cost_vnd": 35000,
-    "diet_tags": ["meat"],
-    "allergens": [],
-    "ingredients": [
-      {"name": "đùi gà", "quantity": 2, "unit": "cái"},
-      {"name": "sả", "quantity": 2, "unit": "nhánh"},
-      {"name": "tỏi", "quantity": 3, "unit": "tép"},
-      {"name": "ớt", "quantity": 1, "unit": "quả"},
-      {"name": "nước mắm", "quantity": 2, "unit": "thìa"},
-      {"name": "đường", "quantity": 1, "unit": "thìa"}
-    ],
-    "steps": [
-      "Gà chặt miếng, ướp sả, tỏi, ớt bằm",
-      "Phi thơm sả, cho gà vào xào",
-      "Nêm nước mắm, đường, đậy 10 phút cho thấm"
-    ]
-  },
-  {
-    "id": "R014",
-    "name": "Tôm rim",
-    "servings": 2,
-    "cooking_minutes": 20,
-    "estimated_cost_vnd": 40000,
-    "diet_tags": ["meat"],
-    "allergens": ["tôm"],
-    "ingredients": [
-      {"name": "tôm", "quantity": 300, "unit": "g"},
-      {"name": "hành tím", "quantity": 2, "unit": "củ"},
-      {"name": "nước mắm", "quantity": 2, "unit": "thìa"},
-      {"name": "đường", "quantity": 1, "unit": "thìa"},
-      {"name": "dầu ăn", "quantity": 2, "unit": "thìa"}
-    ],
-    "steps": [
-      "Tôm rửa, cắt râu, ướp chút muối",
-      "Phi hành tím, cho tôm vào trở đều",
-      "Rim với nước mắm, đường trên lửa nhỏ 10 phút"
-    ]
-  },
-  {
-    "id": "R015",
-    "name": "Canh bí đỏ nấu tôm",
-    "servings": 2,
-    "cooking_minutes": 20,
-    "estimated_cost_vnd": 30000,
-    "diet_tags": ["meat"],
-    "allergens": ["tôm"],
-    "ingredients": [
-      {"name": "bí đỏ", "quantity": 300, "unit": "g"},
-      {"name": "tôm", "quantity": 150, "unit": "g"},
-      {"name": "hành lá", "quantity": 2, "unit": "nhánh"},
-      {"name": "nước mắm", "quantity": 1, "unit": "thìa"}
-    ],
-    "steps": [
-      "Bí đỏ gọt vỏ, cắt miếng",
-      "Tôm bóc vỏ, xào thơm với hành lá",
-      "Thêm nước, cho bí vào nấu mềm, nêm nước mắm"
-    ]
-  },
-  {
-    "id": "R016",
-    "name": "Canh khổ qua nhồi thịt",
-    "servings": 2,
-    "cooking_minutes": 35,
-    "estimated_cost_vnd": 30000,
-    "diet_tags": ["meat"],
-    "allergens": [],
-    "ingredients": [
-      {"name": "khổ qua", "quantity": 3, "unit": "quả"},
-      {"name": "thịt heo xay", "quantity": 200, "unit": "g"},
-      {"name": "hành tím", "quantity": 2, "unit": "củ"},
-      {"name": "nước mắm", "quantity": 2, "unit": "thìa"}
-    ],
-    "steps": [
-      "Khổ qua bổ dọc, bỏ ruột",
-      "Thịt xay trộn hành tím, nêm nếm, nhồi vào",
-      "Nấu trong nước sôi 15 phút, nêm nước mắm"
-    ]
-  },
-  {
-    "id": "R017",
-    "name": "Mì xào thập cẩm",
-    "servings": 2,
-    "cooking_minutes": 20,
-    "estimated_cost_vnd": 25000,
-    "diet_tags": ["meat"],
-    "allergens": ["trứng gà", "mì gói"],
-    "ingredients": [
-      {"name": "mì gói", "quantity": 2, "unit": "gói"},
-      {"name": "trứng gà", "quantity": 2, "unit": "quả"},
-      {"name": "cà rốt", "quantity": 1, "unit": "củ"},
-      {"name": "bắp cải", "quantity": 200, "unit": "g"},
-      {"name": "giá đỗ", "quantity": 100, "unit": "g"},
-      {"name": "nước tương", "quantity": 2, "unit": "thìa"}
-    ],
-    "steps": [
-      "Mì trụng nước sôi cho tơi",
-      "Xào cà rốt, bắp cải, giá đỗ",
-      "Cho mì, trứng vào, nêm nước tương, đảo đều"
-    ]
-  },
-  {
-    "id": "R018",
-    "name": "Cơm chiên tôm",
-    "servings": 2,
-    "cooking_minutes": 30,
-    "estimated_cost_vnd": 30000,
-    "diet_tags": ["meat"],
-    "allergens": ["tôm", "trứng gà"],
-    "ingredients": [
-      {"name": "tôm", "quantity": 150, "unit": "g"},
-      {"name": "gạo tẻ", "quantity": 200, "unit": "g"},
-      {"name": "trứng gà", "quantity": 2, "unit": "quả"},
-      {"name": "hành tây", "quantity": 1, "unit": "củ"},
-      {"name": "cà rốt", "quantity": 1, "unit": "củ"},
-      {"name": "nước mắm", "quantity": 1, "unit": "thìa"}
-    ],
-    "steps": [
-      "Tôm bóc vỏ, cắt nhỏ",
-      "Xào tôm, trứng, hành tây, cà rốt",
-      "Cho cơm nguội vào, đảo lửa lớn, nêm nước mắm"
-    ]
-  },
-  {
-    "id": "R019",
-    "name": "Nem rán",
-    "servings": 2,
-    "cooking_minutes": 45,
-    "estimated_cost_vnd": 35000,
-    "diet_tags": ["meat"],
-    "allergens": [],
-    "ingredients": [
-      {"name": "thịt heo xay", "quantity": 200, "unit": "g"},
-      {"name": "cà rốt", "quantity": 1, "unit": "củ"},
-      {"name": "nấm rơm", "quantity": 100, "unit": "g"},
-      {"name": "bánh tráng", "quantity": 10, "unit": "tờ"},
-      {"name": "dầu ăn", "quantity": 300, "unit": "ml"}
-    ],
-    "steps": [
-      "Trộn thịt xay, cà rốt bào, nấm, nêm nếm",
-      "Gói vào bánh tráng",
-      "Chiên ngập dầu đến vàng giòn"
-    ]
-  },
-  {
-    "id": "R020",
-    "name": "Cá basa chiên xù",
-    "servings": 2,
-    "cooking_minutes": 25,
-    "estimated_cost_vnd": 35000,
-    "diet_tags": ["meat"],
-    "allergens": ["cá basa", "trứng gà"],
-    "ingredients": [
-      {"name": "cá basa", "quantity": 300, "unit": "g"},
-      {"name": "trứng gà", "quantity": 1, "unit": "quả"},
-      {"name": "bột chiên xù", "quantity": 100, "unit": "g"},
-      {"name": "dầu ăn", "quantity": 300, "unit": "ml"}
-    ],
-    "steps": [
-      "Cá tẩm gia vị, lăn qua trứng rồi bột chiên xù",
-      "Chiên ngập dầu đến vàng hai mặt",
-      "Gắp ra để ráo dầu"
-    ]
-  },
-  {
-    "id": "R021",
-    "name": "Mì tôm trứng",
-    "servings": 2,
-    "cooking_minutes": 10,
-    "estimated_cost_vnd": 10000,
-    "diet_tags": ["meat"],
-    "allergens": ["trứng gà", "mì gói"],
-    "ingredients": [
-      {"name": "mì gói", "quantity": 2, "unit": "gói"},
-      {"name": "trứng gà", "quantity": 2, "unit": "quả"},
-      {"name": "hành lá", "quantity": 2, "unit": "nhánh"}
-    ],
-    "steps": [
-      "Đun sôi nước, nấu mì 3 phút",
-      "Cho trứng vào luộc cùng",
-      "Nêm gia vị gói, rắc hành lá"
-    ]
-  },
-  {
-    "id": "R022",
-    "name": "Bánh mì ốp la",
-    "servings": 2,
-    "cooking_minutes": 10,
-    "estimated_cost_vnd": 12000,
-    "diet_tags": ["meat"],
-    "allergens": ["trứng gà", "bánh mì"],
-    "ingredients": [
-      {"name": "bánh mì", "quantity": 2, "unit": "ổ"},
-      {"name": "trứng gà", "quantity": 2, "unit": "quả"},
-      {"name": "hành lá", "quantity": 2, "unit": "nhánh"},
-      {"name": "tương cà", "quantity": 2, "unit": "thìa"},
-      {"name": "dầu ăn", "quantity": 2, "unit": "thìa"}
-    ],
-    "steps": [
-      "Đổ trứng vào chảo dầu nóng, giữ lòng đỏ mềm",
-      "Bổ dọc bánh mì, nướng sơ",
-      "Kẹp trứng, rưới tương cà, rắc hành lá"
-    ]
-  },
-  {
-    "id": "R023",
-    "name": "Đậu phụ chiên sả",
-    "servings": 2,
-    "cooking_minutes": 15,
-    "estimated_cost_vnd": 15000,
-    "diet_tags": ["vegetarian"],
-    "allergens": ["đậu phụ"],
-    "ingredients": [
-      {"name": "đậu phụ", "quantity": 2, "unit": "miếng"},
-      {"name": "sả", "quantity": 2, "unit": "nhánh"},
-      {"name": "ớt", "quantity": 1, "unit": "quả"},
-      {"name": "nước mắm", "quantity": 1, "unit": "thìa"},
-      {"name": "dầu ăn", "quantity": 200, "unit": "ml"}
-    ],
-    "steps": [
-      "Đậu phụ cắt miếng, chiên vàng",
-      "Phi sả, ớt bằm",
-      "Cho đậu vào xào với sả, rưới nước mắm"
-    ]
-  },
-  {
-    "id": "R024",
-    "name": "Canh chua cá",
-    "servings": 2,
-    "cooking_minutes": 30,
-    "estimated_cost_vnd": 40000,
-    "diet_tags": ["meat"],
-    "allergens": ["cá basa"],
-    "ingredients": [
-      {"name": "cá basa", "quantity": 300, "unit": "g"},
-      {"name": "cà chua", "quantity": 2, "unit": "quả"},
-      {"name": "giá đỗ", "quantity": 100, "unit": "g"},
-      {"name": "ngò rí", "quantity": 1, "unit": "bó"},
-      {"name": "ớt", "quantity": 1, "unit": "quả"},
-      {"name": "nước mắm", "quantity": 2, "unit": "thìa"}
-    ],
-    "steps": [
-      "Cá cắt khúc, ướp nước mắm",
-      "Xào cà chua, thêm nước đun sôi",
-      "Cho cá, giá đỗ vào, nêm chua ngọt, rắc ngò"
-    ]
-  },
-  {
-    "id": "R025",
-    "name": "Dưa leo trộn đậu phộng",
-    "servings": 2,
-    "cooking_minutes": 10,
-    "estimated_cost_vnd": 8000,
-    "diet_tags": ["vegetarian"],
-    "allergens": ["đậu phộng"],
-    "ingredients": [
-      {"name": "dưa leo", "quantity": 2, "unit": "quả"},
-      {"name": "đậu phộng", "quantity": 50, "unit": "g"},
-      {"name": "tỏi", "quantity": 2, "unit": "tép"},
-      {"name": "nước mắm", "quantity": 1, "unit": "thìa"},
-      {"name": "đường", "quantity": 1, "unit": "thìa"}
-    ],
-    "steps": [
-      "Dưa leo cắt miếng, trộn chút muối để ráo",
-      "Trộn tỏi, nước mắm, đường",
-      "Rắc đậu phộng giã trước khi ăn"
-    ]
-  },
-  {
-    "id": "R026",
-    "name": "Bún xào thịt bò",
-    "servings": 2,
-    "cooking_minutes": 20,
-    "estimated_cost_vnd": 35000,
-    "diet_tags": ["meat"],
-    "allergens": ["nước tương"],
-    "ingredients": [
-      {"name": "bún tươi", "quantity": 400, "unit": "g"},
-      {"name": "thịt bò", "quantity": 150, "unit": "g"},
-      {"name": "giá đỗ", "quantity": 100, "unit": "g"},
-      {"name": "hành tây", "quantity": 1, "unit": "củ"},
-      {"name": "nước tương", "quantity": 2, "unit": "thìa"}
-    ],
-    "steps": [
-      "Bún trụng sơ, để ráo",
-      "Xào bò với tỏi chín tái",
-      "Cho bún, giá đỗ, hành tây vào, nêm nước tương"
-    ]
-  },
-  {
-    "id": "R027",
-    "name": "Trứng đúc thịt",
-    "servings": 2,
-    "cooking_minutes": 25,
-    "estimated_cost_vnd": 25000,
-    "diet_tags": ["meat"],
-    "allergens": ["trứng gà"],
-    "ingredients": [
-      {"name": "thịt heo xay", "quantity": 200, "unit": "g"},
-      {"name": "trứng gà", "quantity": 3, "unit": "quả"},
-      {"name": "hành lá", "quantity": 2, "unit": "nhánh"},
-      {"name": "nước mắm", "quantity": 1, "unit": "thìa"}
-    ],
-    "steps": [
-      "Trộn thịt xay với trứng, hành lá, nêm nếm",
-      "Đổ vào tô, hấp 20 phút",
-      "Cắt miếng, ăn với nước mắm"
-    ]
-  },
-  {
-    "id": "R028",
-    "name": "Cháo thịt heo",
-    "servings": 2,
-    "cooking_minutes": 40,
-    "estimated_cost_vnd": 18000,
-    "diet_tags": ["meat"],
-    "allergens": [],
-    "ingredients": [
-      {"name": "gạo tẻ", "quantity": 100, "unit": "g"},
-      {"name": "thịt heo xay", "quantity": 150, "unit": "g"},
-      {"name": "hành lá", "quantity": 2, "unit": "nhánh"},
-      {"name": "gừng", "quantity": 1, "unit": "củ nhỏ"},
-      {"name": "muối", "quantity": 1, "unit": "thìa cà phê"}
-    ],
-    "steps": [
-      "Nấu gạo với nước thành cháo nhừ",
-      "Thịt xay xào với gừng",
-      "Cho thịt vào cháo, nêm muối, rắc hành lá"
-    ]
-  },
-  {
-    "id": "R029",
-    "name": "Khoai tây xào thịt bò",
-    "servings": 2,
-    "cooking_minutes": 25,
-    "estimated_cost_vnd": 40000,
-    "diet_tags": ["meat"],
-    "allergens": ["nước tương"],
-    "ingredients": [
-      {"name": "khoai tây", "quantity": 2, "unit": "củ"},
-      {"name": "thịt bò", "quantity": 200, "unit": "g"},
-      {"name": "hành tây", "quantity": 1, "unit": "củ"},
-      {"name": "nước tương", "quantity": 2, "unit": "thìa"},
-      {"name": "tiêu", "quantity": 1, "unit": "thìa cà phê"}
-    ],
-    "steps": [
-      "Khoai tây cắt miếng, chiên sơ",
-      "Xào bò chín tái",
-      "Cho khoai, hành tây vào, nêm nước tương"
-    ]
-  },
-  {
-    "id": "R030",
-    "name": "Cánh gà chiên nước mắm",
-    "servings": 2,
-    "cooking_minutes": 30,
-    "estimated_cost_vnd": 35000,
-    "diet_tags": ["meat"],
-    "allergens": [],
-    "ingredients": [
-      {"name": "cánh gà", "quantity": 4, "unit": "cái"},
-      {"name": "nước mắm", "quantity": 2, "unit": "thìa"},
-      {"name": "đường", "quantity": 2, "unit": "thìa"},
-      {"name": "tỏi", "quantity": 4, "unit": "tép"},
-      {"name": "dầu ăn", "quantity": 200, "unit": "ml"}
-    ],
-    "steps": [
-      "Cánh gà chặt miếng, ướp tỏi, tiêu",
-      "Chiên vàng giòn",
-      "Rim với nước mắm, đường đến sánh"
+      "Đánh tan trứng gà, trộn một nửa vào cơm nguội cho hạt cơm tơi vàng.",
+      "Làm nóng chảo dầu, đổ phần trứng còn lại vào tráng tơi rồi cho cơm vào đảo đều trên lửa lớn.",
+      "Nêm nước tương, thêm hành lá thái nhỏ và cà rốt hạt lựu, đảo săn hạt cơm rồi dọn ra đĩa."
     ]
   }
 ]
