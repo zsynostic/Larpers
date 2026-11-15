@@ -5,6 +5,9 @@ from html import escape
 import pandas as pd
 import streamlit as st
 
+from src.notify import render_expiry_banners, notify_action
+from src.router import ChefGuardNLRouter
+
 try:
     for _k, _v in {"theme.base": "light", "theme.backgroundColor": "#f7f9f6",
                    "theme.secondaryBackgroundColor": "#ffffff", "theme.textColor": "#1f2d26",
@@ -207,6 +210,13 @@ def allergy_warnings():
                 found.append((item["name"], a))
     return found
 
+def get_current_members():
+    """Lấy danh sách thành viên để kiểm tra dị ứng chính xác theo tên"""
+    p = st.session_state.user_profile
+    if p["type"] == "Cá nhân":
+        return [{"name": p["name"] or "Bạn", "allergies": p["allergies"]}]
+    return p["members"]
+
 
 # ---------- Đầu trang ----------
 st.markdown("""
@@ -226,6 +236,50 @@ c1, c2, c3 = st.columns(3)
 c1.metric("🥗 Số loại thực phẩm", len(items))
 c2.metric("🔴 Cần xử lý khẩn cấp", urgent)
 c3.metric("🟡 Cần dùng sớm", soon)
+
+# Banner cảnh báo hết hạn (FEFO <= 2 ngày: vàng, quá hạn: đỏ)
+render_expiry_banners(st.session_state.inventory)
+
+# ======================= KHUNG CHATBOT THÔNG MINH =======================
+if "chat_history" not in st.session_state:
+    st.session_state.chat_history = []
+
+router = ChefGuardNLRouter()
+
+st.sidebar.title("🤖 Hỏi ChefGuard")
+chat_input = st.sidebar.text_input("Gõ câu lệnh:", placeholder="VD: them 2 qua ca chua han 5 ngay...", key="chat_box")
+
+if st.sidebar.button("🚀 Gửi lệnh", use_container_width=True) and chat_input:
+    st.session_state.chat_history.append({"role": "user", "text": chat_input})
+    members = get_current_members()
+    resp = router.route_and_respond(
+        query=chat_input,
+        inventory=st.session_state.inventory,
+        members=members
+    )
+    
+    if resp["type"] == "ADD_ITEM":
+        new_item = resp["item"]
+        st.session_state.inventory.append(new_item)
+        # Bắn toast xanh + kiểm tra toast đỏ dị ứng nếu có
+        notify_action("add", new_item["name"], members)
+        st.session_state.chat_history.append({"role": "assistant", "text": resp["reply"]})
+    elif resp["type"] == "RECOMMENDATION":
+        data = resp["data"]
+        lines = ["🎯 **GỢI Ý THỰC ĐƠN HÔM NAY (THEO FEFO):**"]
+        for s in data.get("schedule", []):
+            lines.append(f"{s['order']}. 🍲 **{s['dish_name']}** ({s['cooking_time']}) — Cứu: {s['rescued_ingredients']}")
+        st.session_state.chat_history.append({"role": "assistant", "text": "\n".join(lines)})
+    else:
+        st.session_state.chat_history.append({"role": "assistant", "text": resp["reply"]})
+    st.rerun()
+
+st.sidebar.markdown("---")
+for msg in reversed(st.session_state.chat_history[-3:]):
+    if msg["role"] == "user":
+        st.sidebar.info(f"🧑 {msg['text']}")
+    else:
+        st.sidebar.success(f"🤖 {msg['text']}")
 
 profile_tab, fridge_tab = st.tabs(["👤 Hồ sơ người dùng", "🥗 Tủ lạnh thông minh"])
 
@@ -257,7 +311,7 @@ with profile_tab:
             save_profile = st.form_submit_button("Lưu hồ sơ", use_container_width=True)
         if save_profile:
             profile.update({"name": name.strip(), "weight": weight, "allergies": allergies})
-            st.success("Đã cập nhật hồ sơ trong phiên hiện tại.")
+            notify_action("update", "hồ sơ cá nhân")
             st.rerun()
 
         st.markdown("#### Thông tin hồ sơ hiện tại")
@@ -349,7 +403,8 @@ with fridge_tab:
                 "name": food_name.strip(), "quantity": quantity, "unit": unit,
                 "expiry_date": expiry_date, "category": category,
             })
-            st.success(f"Đã thêm {food_name.strip()} vào tủ lạnh.")
+            # Toast xanh khi thêm thành công + Toast đỏ nếu trùng dị ứng thành viên
+            notify_action("add", food_name.strip(), get_current_members())
             st.rerun()
 
     warnings = allergy_warnings()
@@ -409,8 +464,10 @@ with fridge_tab:
         }
         chosen = st.selectbox("Chọn thực phẩm muốn xóa", list(choices.keys()))
         if st.button("🗑️ Xóa thực phẩm đã chọn"):
+            removed_name = st.session_state.inventory[choices[chosen]]["name"]
             del st.session_state.inventory[choices[chosen]]
-            st.success("Đã xóa thực phẩm.")
+            # Toast cam khi xóa món
+            notify_action("delete", removed_name)
             st.rerun()
     else:
         st.info("Tủ lạnh hiện chưa có thực phẩm.")
