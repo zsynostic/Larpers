@@ -1,0 +1,1259 @@
+[
+  {
+    "receipt_id": "BHX_01",
+    "store": "Bách Hóa Xanh",
+    "address": "13 Đường số 9, Khu phố 7, Phường An Lạc A, Quận Bình Tân, Thành phố Hồ Chí Minh, Việt Nam",
+    "purchase_date": "2021-07-16 07:36",
+    "total_amount": 187954,
+    "items": [
+      {
+        "item_name": "ĐÙI TỎI GÀ NHẬP KHẨU",
+        "quantity": 0.87,
+        "unit_price": 80000,
+        "total_price": 69600
+      },
+      {
+        "item_name": "XÀ LÁCH LOLO XANH(KG)",
+        "quantity": 0.16,
+        "unit_price": 35000,
+        "total_price": 5600
+      },
+      {
+        "item_name": "NGÒ GAI-RAU OM",
+        "quantity": 0.058,
+        "unit_price": 50000,
+        "total_price": 2900
+      },
+      {
+        "item_name": "NGÒ RÍ (Kg)",
+        "quantity": 0.116,
+        "unit_price": 52000,
+        "total_price": 6032
+      },
+      {
+        "item_name": "ĐẬU BẮP(KG)",
+        "quantity": 0.508,
+        "unit_price": 38000,
+        "total_price": 19304
+      },
+      {
+        "item_name": "HÀNH LÁ (KG)",
+        "quantity": 0.256,
+        "unit_price": 50000,
+        "total_price": 12800
+      },
+      {
+        "item_name": "KHỔ QUA",
+        "quantity": 0.498,
+        "unit_price": 45000,
+        "total_price": 22410
+      },
+      {
+        "item_name": "BẦU SAO",
+        "quantity": 1.174,
+        "unit_price": 42000,
+        "total_price": 49308
+      }
+    ]
+  },
+  {
+    "receipt_id": "BHX_02",
+    "store": "Bách Hóa Xanh",
+    "address": null,
+    "purchase_date": "2024-01-14 20:06",
+    "total_amount": 125500,
+    "items": [
+      {
+        "item_name": "dầu gội clear bạc hà gói 6g dây 10",
+        "quantity": 1.0,
+        "unit_price": 17600,
+        "total_price": 17600
+      },
+      {
+        "item_name": "tương ớt nam dương horeca chai 800g",
+        "quantity": 1.0,
+        "unit_price": 16000,
+        "total_price": 16000
+      },
+      {
+        "item_name": "sốt mayonnaise kewpie chai 130g",
+        "quantity": 1.0,
+        "unit_price": 24000,
+        "total_price": 24000
+      },
+      {
+        "item_name": "lá kim cuốn cơm o'food gói 10g",
+        "quantity": 1.0,
+        "unit_price": 26500,
+        "total_price": 26500
+      },
+      {
+        "item_name": "snack poca/lay's khoai tây tự nhiên classic gói 52g/56g/63g/54g",
+        "quantity": 1.0,
+        "unit_price": 12000,
+        "total_price": 12000
+      },
+      {
+        "item_name": "xúc xích tiệt trùng red cp cây 60g",
+        "quantity": 3.0,
+        "unit_price": 9800,
+        "total_price": 29400
+      },
+      {
+        "item_name": "quà tặng: phiếu mua hàng 10.000đ mua cá tươi các loại",
+        "quantity": 1.0,
+        "unit_price": 0,
+        "total_price": 0
+      }
+    ]
+  },
+  {
+    "receipt_id": "BHX_03",
+    "store": "Bách Hóa Xanh",
+    "address": "Số 67/5, Tổ 5, Khu phố 2, Phường An Bình, Thành phố Biên Hòa, Tỉnh Đồng Nai, Việt Nam",
+    "purchase_date": "2021-08-03 10:37",
+    "total_amount": 450430,
+    "items": [
+      {
+        "item_name": "ĐẬU HŨ NON VỊ NGUYÊN HỘP 280G (CB)",
+        "quantity": 2.0,
+        "unit_price": 12000,
+        "total_price": 24000
+      },
+      {
+        "item_name": "ĐƯỜNG BẮP ĂN KIÊNG TROPICANA SLIM",
+        "quantity": 1.0,
+        "unit_price": 81000,
+        "total_price": 81000
+      },
+      {
+        "item_name": "TƯƠNG ỚT XANH ÔNG CHÀ VÀ CHAI 210G",
+        "quantity": 1.0,
+        "unit_price": 16500,
+        "total_price": 16500
+      },
+      {
+        "item_name": "KHOAI LANG NHẬT",
+        "quantity": 1.602,
+        "unit_price": 29000,
+        "total_price": 46458
+      },
+      {
+        "item_name": "XÀ LÁCH BÚP MỠ",
+        "quantity": 0.378,
+        "unit_price": 30000,
+        "total_price": 11340
+      },
+      {
+        "item_name": "DƯA LEO BABY",
+        "quantity": 0.528,
+        "unit_price": 35000,
+        "total_price": 18480
+      },
+      {
+        "item_name": "CÀ RỐT ĐL (KG)",
+        "quantity": 0.296,
+        "unit_price": 33000,
+        "total_price": 9768
+      },
+      {
+        "item_name": "RAU THƠM CÁC LOẠI (KG)",
+        "quantity": 0.336,
+        "unit_price": 40000,
+        "total_price": 13440
+      },
+      {
+        "item_name": "DƯA HẤU ĐỎ",
+        "quantity": 3.0,
+        "unit_price": 17000,
+        "total_price": 51000
+      },
+      {
+        "item_name": "CHUỐI GIÀ GIỐNG NAM MỸ",
+        "quantity": 0.706,
+        "unit_price": 24000,
+        "total_price": 16944
+      },
+      {
+        "item_name": "CHẢ LỤA BÌ ỚT XIÊM XANH G KITCHEN CÂY",
+        "quantity": 1.0,
+        "unit_price": 47000,
+        "total_price": 47000
+      },
+      {
+        "item_name": "NẤM ĐÔNG CÔ KHÔ 50GR",
+        "quantity": 1.0,
+        "unit_price": 29000,
+        "total_price": 29000
+      },
+      {
+        "item_name": "TẢO BIỂN NẤU CANH HUMANWELL 15GR/GÓI",
+        "quantity": 2.0,
+        "unit_price": 17000,
+        "total_price": 34000
+      },
+      {
+        "item_name": "RONG BIỂN CUỘN CƠM GIMBAB 20G (10 LÁ)",
+        "quantity": 1.0,
+        "unit_price": 39500,
+        "total_price": 39500
+      },
+      {
+        "item_name": "KIM CHI CẢI THẢO MAMA 90G (AL)",
+        "quantity": 1.0,
+        "unit_price": 12000,
+        "total_price": 12000
+      }
+    ]
+  },
+  {
+    "receipt_id": "BHX_04",
+    "store": "Bách Hóa Xanh",
+    "address": null,
+    "purchase_date": "2024-08-01 18:11",
+    "total_amount": 307802,
+    "items": [
+      {
+        "item_name": "bánh giò nhân thịt thọ phát 150g (cb)",
+        "quantity": 3.0,
+        "unit_price": 12200,
+        "total_price": 36600
+      },
+      {
+        "item_name": "cải bẹ xanh - bó",
+        "quantity": 1.0,
+        "unit_price": 12000,
+        "total_price": 12000
+      },
+      {
+        "item_name": "ba rọi heo nhập khẩu",
+        "quantity": 0.332,
+        "unit_price": 109000,
+        "total_price": 36188
+      },
+      {
+        "item_name": "cam sành (kg)",
+        "quantity": 0.922,
+        "unit_price": 17300,
+        "total_price": 15951
+      },
+      {
+        "item_name": "giá sống (kg)",
+        "quantity": 0.38,
+        "unit_price": 16200,
+        "total_price": 6156
+      },
+      {
+        "item_name": "bí xanh",
+        "quantity": 2.102,
+        "unit_price": 29900,
+        "total_price": 62850
+      },
+      {
+        "item_name": "chanh không hạt (kg)",
+        "quantity": 0.482,
+        "unit_price": 34800,
+        "total_price": 16078
+      },
+      {
+        "item_name": "bắp cải trắng (kg)",
+        "quantity": 1.264,
+        "unit_price": 20000,
+        "total_price": 25280
+      },
+      {
+        "item_name": "muối hạt sạch visaco gói 500g",
+        "quantity": 2.0,
+        "unit_price": 6100,
+        "total_price": 12200
+      },
+      {
+        "item_name": "bánh mì hoa cúc otto hạt socola 300g",
+        "quantity": 1.0,
+        "unit_price": 49500,
+        "total_price": 49500
+      },
+      {
+        "item_name": "giấy vệ sinh không lõi softly lốc 10 cuộn - 2 lớp - 19m",
+        "quantity": 1.0,
+        "unit_price": 35000,
+        "total_price": 35000
+      }
+    ]
+  },
+  {
+    "receipt_id": "BHX_05",
+    "store": "Bách Hóa Xanh",
+    "address": "79B Tổ 9, Khu phố 10, Phường Tân Biên, Thành phố Biên Hòa, Tỉnh Đồng Nai, Việt Nam",
+    "purchase_date": "2021-07-16 14:37",
+    "total_amount": 880602,
+    "items": [
+      {
+        "item_name": "TRỨNG VỊT",
+        "quantity": 30.0,
+        "unit_price": 4300,
+        "total_price": 129000
+      },
+      {
+        "item_name": "MUỐI HẠT BẠC LIÊU 500GAM",
+        "quantity": 1.0,
+        "unit_price": 3700,
+        "total_price": 3700
+      },
+      {
+        "item_name": "MUỐI ĂN VISACO GÓI 700G",
+        "quantity": 2.0,
+        "unit_price": 8000,
+        "total_price": 16000
+      },
+      {
+        "item_name": "CAM VÀNG",
+        "quantity": 1.898,
+        "unit_price": 49000,
+        "total_price": 93002
+      },
+      {
+        "item_name": "BA RỌI HEO CÓ DA NHẬP KHẨU",
+        "quantity": 1.422,
+        "unit_price": 165000,
+        "total_price": 234630
+      },
+      {
+        "item_name": "XƯƠNG QUE HEO NHẬP KHẨU",
+        "quantity": 1.258,
+        "unit_price": 59000,
+        "total_price": 74222
+      },
+      {
+        "item_name": "XÀ LÁCH BÚP MỠ",
+        "quantity": 0.4,
+        "unit_price": 35000,
+        "total_price": 14000
+      },
+      {
+        "item_name": "THỊT TÔM THẺ",
+        "quantity": 0.48,
+        "unit_price": 356000,
+        "total_price": 170880
+      },
+      {
+        "item_name": "XÚC XÍCH FRANKFURTER C.P GÓI 450G (AL)",
+        "quantity": 1.0,
+        "unit_price": 72000,
+        "total_price": 72000
+      },
+      {
+        "item_name": "VÁNG SỮA HOFF VANI LỐC 4X55G (AL)",
+        "quantity": 1.0,
+        "unit_price": 55000,
+        "total_price": 55000
+      },
+      {
+        "item_name": "VÁNG SỮA DINH DƯỠNG GOTZ LỐC 4X55G",
+        "quantity": 1.0,
+        "unit_price": 31500,
+        "total_price": 31500
+      },
+      {
+        "item_name": "NƯỚC TĂNG LỰC CARABAO LON 250ML",
+        "quantity": 4.0,
+        "unit_price": 9900,
+        "total_price": 39600
+      }
+    ]
+  },
+  {
+    "receipt_id": "BHX_06",
+    "store": "Bách Hóa Xanh",
+    "address": "Thửa đất số 151, tờ bản đồ số 36, Khu phố 1, Phường 6, Thành phố Mỹ Tho, Tỉnh Tiền Giang",
+    "purchase_date": "2021-07-20 06:41",
+    "total_amount": 85120,
+    "items": [
+      {
+        "item_name": "CẢI NGỌT (KG)",
+        "quantity": 0.678,
+        "unit_price": 26000,
+        "total_price": 17628
+      },
+      {
+        "item_name": "BẦU SAO",
+        "quantity": 0.522,
+        "unit_price": 38000,
+        "total_price": 19836
+      },
+      {
+        "item_name": "BẮP CẢI TRẮNG (KG)",
+        "quantity": 1.702,
+        "unit_price": 28000,
+        "total_price": 47656
+      }
+    ]
+  },
+  {
+    "receipt_id": "BHX_07",
+    "store": "Bách Hóa Xanh",
+    "address": "79B Tổ 9, Khu phố 10, Phường Tân Biên, Thành phố Biên Hòa, Tỉnh Đồng Nai, Việt Nam",
+    "purchase_date": "2021-07-16 14:37",
+    "total_amount": 132700,
+    "items": [
+      {
+        "item_name": "TRỨNG VỊT",
+        "quantity": 30.0,
+        "unit_price": 4300,
+        "total_price": 129000
+      },
+      {
+        "item_name": "MUỐI HẠT BẠC LIÊU 500GAM",
+        "quantity": 1.0,
+        "unit_price": 3700,
+        "total_price": 3700
+      }
+    ]
+  },
+  {
+    "receipt_id": "BHX_08",
+    "store": "Bách Hóa Xanh",
+    "address": "59 Bình Thới, Phường 11, Quận 11, Thành phố Hồ Chí Minh, Việt Nam",
+    "purchase_date": "2021-07-14 13:58",
+    "total_amount": 601202,
+    "items": [
+      {
+        "item_name": "XƯƠNG QUE HEO NHẬP KHẨU",
+        "quantity": 0.662,
+        "unit_price": 69000,
+        "total_price": 45678
+      },
+      {
+        "item_name": "CÁ DIÊU HỒNG SỐNG",
+        "quantity": 0.926,
+        "unit_price": 84000,
+        "total_price": 77784
+      },
+      {
+        "item_name": "TÔM THẺ NC",
+        "quantity": 0.42,
+        "unit_price": 203000,
+        "total_price": 85260
+      },
+      {
+        "item_name": "BẮP CẢI THẢO (KG)",
+        "quantity": 1.204,
+        "unit_price": 30000,
+        "total_price": 36120
+      },
+      {
+        "item_name": "DƯA HẤU ĐỎ",
+        "quantity": 2.232,
+        "unit_price": 17000,
+        "total_price": 37944
+      },
+      {
+        "item_name": "TÁO GALA MINI NHẬP KHẨU",
+        "quantity": 0.968,
+        "unit_price": 45000,
+        "total_price": 43560
+      },
+      {
+        "item_name": "CÀ CHUA (KG)",
+        "quantity": 2.248,
+        "unit_price": 40000,
+        "total_price": 89920
+      },
+      {
+        "item_name": "KHOAI TÂY",
+        "quantity": 1.132,
+        "unit_price": 35000,
+        "total_price": 39620
+      },
+      {
+        "item_name": "CÀ RỐT ĐL (KG)",
+        "quantity": 2.24,
+        "unit_price": 40000,
+        "total_price": 89600
+      },
+      {
+        "item_name": "GIẤY VỆ SINH PURI LỐC 10 CUỘN - 2 LỚP",
+        "quantity": 1.0,
+        "unit_price": 33000,
+        "total_price": 33000
+      },
+      {
+        "item_name": "NƯỚC TĂNG LỰC STING DÂU SLEEK LON",
+        "quantity": 2.0,
+        "unit_price": 10600,
+        "total_price": 21200
+      },
+      {
+        "item_name": "KĐR P/S 123 TRÀ XANH 190G",
+        "quantity": 1.0,
+        "unit_price": 34000,
+        "total_price": 34000
+      },
+      {
+        "item_name": "ỚT HIỂM",
+        "quantity": 0.064,
+        "unit_price": 80000,
+        "total_price": 5120
+      },
+      {
+        "item_name": "CỐC LỚN",
+        "quantity": 0.912,
+        "unit_price": 35000,
+        "total_price": 31920
+      }
+    ]
+  },
+  {
+    "receipt_id": "BHX_09",
+    "store": "Bách Hóa Xanh",
+    "address": "1212 - 1214 Huỳnh Tấn Phát, Khu phố 5, Phường Tân Phú, Quận 7, Thành phố Hồ Chí Minh",
+    "purchase_date": "2020-04-23 10:09",
+    "total_amount": 42336,
+    "items": [
+      {
+        "item_name": "CHÂN GIÒ HEO NHẬP KHẨU",
+        "quantity": 0.504,
+        "unit_price": 84000,
+        "total_price": 42336
+      }
+    ]
+  },
+  {
+    "receipt_id": "BHX_10",
+    "store": "Bách Hóa Xanh",
+    "address": "244 Huỳnh Văn Bánh, Phường 11, Quận Phú Nhuận, Thành phố Hồ Chí Minh, Việt Nam",
+    "purchase_date": "2021-06-11 19:47",
+    "total_amount": 167453,
+    "items": [
+      {
+        "item_name": "TH MILK CÓ BỊCH 220ML",
+        "quantity": 2.0,
+        "unit_price": 7400,
+        "total_price": 14800
+      },
+      {
+        "item_name": "TH MILK KĐ BỊCH 220ML",
+        "quantity": 2.0,
+        "unit_price": 7400,
+        "total_price": 14800
+      },
+      {
+        "item_name": "CÀ ĐẶC HOÀN HẢO HỘP 1270G",
+        "quantity": 1.0,
+        "unit_price": 54000,
+        "total_price": 54000
+      },
+      {
+        "item_name": "CÁ THU NT 200GR",
+        "quantity": 1.0,
+        "unit_price": 24375,
+        "total_price": 24375
+      },
+      {
+        "item_name": "NGÂN LÀM SẠCH",
+        "quantity": 0.976,
+        "unit_price": 59250,
+        "total_price": 57828
+      },
+      {
+        "item_name": "U RĂM",
+        "quantity": 0.03,
+        "unit_price": 55000,
+        "total_price": 1650
+      }
+    ]
+  }
+]
+[
+  {
+    "receipt_id": "BHX_11",
+    "store": "Bách Hóa Xanh",
+    "address": "4-6 Đường APC01, Khu phố 1, P. An Phú Đông, Q. 12, TP. Hồ Chí Minh",
+    "purchase_date": "2020-08-12 20:20",
+    "total_amount": 143476,
+    "items": [
+      {
+        "item_name": "ĐƯỜNG KÍNH TRẮNG TOÀN PHÁT QUE 20G",
+        "quantity": 1.0,
+        "unit_price": 500,
+        "total_price": 500
+      },
+      {
+        "item_name": "TRÀ COZY ICETEA ĐÀO 18GÓI*15GR",
+        "quantity": 2.0,
+        "unit_price": 29000,
+        "total_price": 58000
+      },
+      {
+        "item_name": "TRÀ LIPTON CHANH 16 STICKS",
+        "quantity": 1.0,
+        "unit_price": 37000,
+        "total_price": 37000
+      },
+      {
+        "item_name": "NƯỚC TĂNG LỰC STING DÂU SLEEK LON",
+        "quantity": 1.0,
+        "unit_price": 9500,
+        "total_price": 9500
+      },
+      {
+        "item_name": "CHÂN GÀ SC",
+        "quantity": 0.386,
+        "unit_price": 65500,
+        "total_price": 25283
+      },
+      {
+        "item_name": "CỐC LỚN SC",
+        "quantity": 0.334,
+        "unit_price": 39500,
+        "total_price": 13193
+      }
+    ]
+  },
+  {
+    "receipt_id": "BHX_12",
+    "store": "Bách Hóa Xanh",
+    "address": "Tổ 45 Khu B, Ấp Phước Lý, Xã Đại Phước, Huyện Nhơn Trạch, Tỉnh Đồng Nai, Việt Nam",
+    "purchase_date": "2021-07-11 18:57",
+    "total_amount": 322130,
+    "items": [
+      {
+        "item_name": "BÍ XANH",
+        "quantity": 1.77,
+        "unit_price": 55000,
+        "total_price": 97350
+      },
+      {
+        "item_name": "BÍ ĐỎ HỒ LÔ (KG)",
+        "quantity": 2.518,
+        "unit_price": 50000,
+        "total_price": 125900
+      },
+      {
+        "item_name": "CHANH (KG)",
+        "quantity": 1.478,
+        "unit_price": 40000,
+        "total_price": 59120
+      },
+      {
+        "item_name": "CÀ RỐT ĐL (KG)",
+        "quantity": 0.84,
+        "unit_price": 30000,
+        "total_price": 25200
+      },
+      {
+        "item_name": "HÀNH LÁ (KG)",
+        "quantity": 0.416,
+        "unit_price": 35000,
+        "total_price": 14560
+      }
+    ]
+  },
+  {
+    "receipt_id": "BHX_13",
+    "store": "Bách Hóa Xanh",
+    "address": "49 - 49A Huỳnh Tịnh Của, Phường Võ Thị Sáu, Quận 3, Thành phố Hồ Chí Minh, Việt Nam",
+    "purchase_date": "2021-07-17 07:02",
+    "total_amount": 377564,
+    "items": [
+      {
+        "item_name": "GẠO VINH HIỂN LÀI LONG PHỤNG TÚI 5KG",
+        "quantity": 1.0,
+        "unit_price": 139000,
+        "total_price": 139000
+      },
+      {
+        "item_name": "XÀ LÁCH BÚP MỠ",
+        "quantity": 0.482,
+        "unit_price": 35000,
+        "total_price": 16870
+      },
+      {
+        "item_name": "RAU DỀN",
+        "quantity": 0.596,
+        "unit_price": 30000,
+        "total_price": 17880
+      },
+      {
+        "item_name": "CÀ CHUA (KG)",
+        "quantity": 0.752,
+        "unit_price": 33000,
+        "total_price": 24816
+      },
+      {
+        "item_name": "CÀ RỐT ĐL (KG)",
+        "quantity": 0.538,
+        "unit_price": 33000,
+        "total_price": 17754
+      },
+      {
+        "item_name": "BẦU SAO",
+        "quantity": 1.356,
+        "unit_price": 40000,
+        "total_price": 54240
+      },
+      {
+        "item_name": "BÁNH SANDWICH TƯƠI LẠT 220G (AL)",
+        "quantity": 1.0,
+        "unit_price": 14500,
+        "total_price": 14500
+      },
+      {
+        "item_name": "DƯA LEO BABY",
+        "quantity": 0.524,
+        "unit_price": 40000,
+        "total_price": 20960
+      },
+      {
+        "item_name": "CHUỐI SỨ (KG)",
+        "quantity": 3.252,
+        "unit_price": 22000,
+        "total_price": 71544
+      }
+    ]
+  }
+]
+[
+  {
+    "receipt_id": "COOP_01",
+    "store": "Co.opMart NHIEU LOC",
+    "address": "Tang tret - Cao oc Screc, Duong ven kenh Nhieu Loc P.12 Q.3, TP.HCM",
+    "purchase_date": "2016-08-01 15:11:52",
+    "total_amount": 112600.0,
+    "items": [
+      {
+        "item_name": "C-Xxich Ho Lo VIET SIN 50",
+        "quantity": 1.0,
+        "unit_price": 112600.0,
+        "total_price": 112600.0
+      }
+    ]
+  },
+  {
+    "receipt_id": "COOP_02",
+    "store": "Co.opMart",
+    "address": null,
+    "purchase_date": null,
+    "total_amount": 200874.52,
+    "items": [
+      {
+        "item_name": "Mi HAOHAO vi ga nam k.cha",
+        "quantity": 1.0,
+        "unit_price": 2593.02,
+        "total_price": 2593.02
+      },
+      {
+        "item_name": "Mi ktayOMACHI sot spa bo",
+        "quantity": 1.0,
+        "unit_price": 4969.96,
+        "total_price": 4969.96
+      },
+      {
+        "item_name": "HNem KNORR t.t-x.ong&tuy",
+        "quantity": 1.0,
+        "unit_price": 10804.26,
+        "total_price": 10804.26
+      },
+      {
+        "item_name": "Mi HAOHAO vi sate hanh ca",
+        "quantity": 1.0,
+        "unit_price": 2593.02,
+        "total_price": 2593.02
+      },
+      {
+        "item_name": "XXich VUON BIA 200g",
+        "quantity": 1.0,
+        "unit_price": 25137.91,
+        "total_price": 25137.91
+      },
+      {
+        "item_name": "NRC SUNLIGHT tra xanh 3.8",
+        "quantity": 1.0,
+        "unit_price": 77790.67,
+        "total_price": 77790.67
+      },
+      {
+        "item_name": "Nlay VIM toilet ddac xd 9",
+        "quantity": 1.0,
+        "unit_price": 23769.37,
+        "total_price": 23769.37
+      },
+      {
+        "item_name": "Dau dnanh SIMPLY 1L",
+        "quantity": 2.0,
+        "unit_price": 32268.73,
+        "total_price": 64537.45
+      }
+    ]
+  },
+  {
+    "receipt_id": "COOP_03",
+    "store": "Co.opMart",
+    "address": null,
+    "purchase_date": "2020-02-21 15:04:21",
+    "total_amount": 664734.0,
+    "items": [
+      {
+        "item_name": "NGK Pepsi light lon cao33",
+        "quantity": 1.0,
+        "unit_price": 9200.0,
+        "total_price": 9200.0
+      },
+      {
+        "item_name": "Gao Jasmin 100-2kg-BDANN",
+        "quantity": 1.0,
+        "unit_price": null,
+        "total_price": null
+      }
+    ]
+  },
+  {
+    "receipt_id": "COOP_04",
+    "store": "Co.opMart",
+    "address": null,
+    "purchase_date": "2020-04-21 17:04:34",
+    "total_amount": 265876.0,
+    "items": [
+      {
+        "item_name": "S-Mi HAOHAO tom c.cay30gc",
+        "quantity": 1.0,
+        "unit_price": 103000.0,
+        "total_price": 103000.0
+      },
+      {
+        "item_name": "Btrung capu Coop Select 2",
+        "quantity": 1.0,
+        "unit_price": 31500.0,
+        "total_price": 31500.0
+      },
+      {
+        "item_name": "Duong vang Coop Select 1k",
+        "quantity": 1.0,
+        "unit_price": 17500.0,
+        "total_price": 17500.0
+      },
+      {
+        "item_name": "Sua dac DLADY cd dau tv h",
+        "quantity": 1.0,
+        "unit_price": 22900.0,
+        "total_price": 22900.0
+      },
+      {
+        "item_name": "Mut DauTam 100% tu nhien",
+        "quantity": 1.0,
+        "unit_price": 54800.0,
+        "total_price": 54800.0
+      },
+      {
+        "item_name": "Keo Orton quat m.ong goi",
+        "quantity": 1.0,
+        "unit_price": 15400.0,
+        "total_price": 15400.0
+      },
+      {
+        "item_name": "Keo TicTac bha 14.5g",
+        "quantity": 1.0,
+        "unit_price": 12400.0,
+        "total_price": 12400.0
+      },
+      {
+        "item_name": "Tac kg",
+        "quantity": 0.24,
+        "unit_price": 34900.0,
+        "total_price": 8376.0
+      }
+    ]
+  },
+  {
+    "receipt_id": "COOP_05",
+    "store": "Co.opMart",
+    "address": "189C Cong Quynh Q.1",
+    "purchase_date": "2017-07-16 21:09:16",
+    "total_amount": 123100.0,
+    "items": [
+      {
+        "item_name": "Tac xi muoi TANLOC hu 580",
+        "quantity": 1.0,
+        "unit_price": 29900.0,
+        "total_price": 29900.0
+      },
+      {
+        "item_name": "Chuoi trai kho HVINH goi4",
+        "quantity": 1.0,
+        "unit_price": 33000.0,
+        "total_price": 33000.0
+      },
+      {
+        "item_name": "Chuoi trai kho HVINH goi4",
+        "quantity": 1.0,
+        "unit_price": 33000.0,
+        "total_price": 33000.0
+      },
+      {
+        "item_name": "HG rau que PN 05g",
+        "quantity": 1.0,
+        "unit_price": 8700.0,
+        "total_price": 8700.0
+      },
+      {
+        "item_name": "HG PN rau den 3 mau 20g",
+        "quantity": 1.0,
+        "unit_price": 9800.0,
+        "total_price": 9800.0
+      },
+      {
+        "item_name": "HG rau que PN 05g",
+        "quantity": 1.0,
+        "unit_price": 8700.0,
+        "total_price": 8700.0
+      }
+    ]
+  },
+  {
+    "receipt_id": "COOP_06",
+    "store": "Co.opmart SCA-LONG BIEN",
+    "address": "Tang 2, Trung tam thuong mai Mipec Riverside, so 2, Pho Long Bien II, Phuong Ngoc Lam, Quan Long Bien, Thanh pho Ha Noi",
+    "purchase_date": "2022-03-26 17:43:26",
+    "total_amount": 416147.0,
+    "items": [
+      {
+        "item_name": "Oc buu thit kg",
+        "quantity": 0.272,
+        "unit_price": 69900.0,
+        "total_price": 19012.0
+      },
+      {
+        "item_name": "NTT POND Vitamin h.milk 4",
+        "quantity": 1.0,
+        "unit_price": 145000.0,
+        "total_price": 145000.0
+      },
+      {
+        "item_name": "Bong ttrang SILCOT 66M",
+        "quantity": 1.0,
+        "unit_price": 39900.0,
+        "total_price": 39900.0
+      },
+      {
+        "item_name": "S-STuoiVNMGreenFarmitdg",
+        "quantity": 1.0,
+        "unit_price": 20000.0,
+        "total_price": 20000.0
+      },
+      {
+        "item_name": "N.yen ngan nhi BIDRILon24",
+        "quantity": 1.0,
+        "unit_price": 6400.0,
+        "total_price": 6400.0
+      },
+      {
+        "item_name": "B.soco mini OREO vani ly",
+        "quantity": 1.0,
+        "unit_price": 21500.0,
+        "total_price": 21500.0
+      },
+      {
+        "item_name": "Nam ngan nhi kho LY TUONG",
+        "quantity": 1.0,
+        "unit_price": 20600.0,
+        "total_price": 20600.0
+      },
+      {
+        "item_name": "Keo Socola dong tien kg",
+        "quantity": 0.238,
+        "unit_price": 211900.0,
+        "total_price": 50432.0
+      },
+      {
+        "item_name": "Keo Socola vuong chum kg",
+        "quantity": 0.242,
+        "unit_price": 166500.0,
+        "total_price": 40293.0
+      },
+      {
+        "item_name": "Sot Mayon.OTTOGI tuyp 400",
+        "quantity": 1.0,
+        "unit_price": 37500.0,
+        "total_price": 37500.0
+      },
+      {
+        "item_name": "Keo deo tong hop kg",
+        "quantity": 0.22,
+        "unit_price": 70500.0,
+        "total_price": 15510.0
+      }
+    ]
+  },
+  {
+    "receipt_id": "COOP_07",
+    "store": "Co.opmart LONG XUYEN",
+    "address": "12 Nguyen Hue A, P.My Long, Tp.LX, AG",
+    "purchase_date": "2016-12-05 17:29:12",
+    "total_amount": null,
+    "items": [
+      {
+        "item_name": "Buoi Nam Roi loai 2",
+        "quantity": 0.918,
+        "unit_price": 21536.5,
+        "total_price": 19770.51
+      },
+      {
+        "item_name": "Buoi Nam Roi loai 2",
+        "quantity": 1.068,
+        "unit_price": 21536.49,
+        "total_price": 23000.97
+      },
+      {
+        "item_name": "Buoi Nam Roi loai 2",
+        "quantity": 0.904,
+        "unit_price": 21536.49,
+        "total_price": 19468.99
+      },
+      {
+        "item_name": "Buoi Nam Roi loai 2",
+        "quantity": 0.97,
+        "unit_price": 21536.5,
+        "total_price": 20890.4
+      },
+      {
+        "item_name": "Buoi Nam Roi loai 2",
+        "quantity": 1.03,
+        "unit_price": 21536.5,
+        "total_price": 22182.59
+      },
+      {
+        "item_name": "HX N.yen Y.VIET 6x190ml",
+        "quantity": 1.0,
+        "unit_price": 41704.44,
+        "total_price": 41704.44
+      },
+      {
+        "item_name": "Cream dac co NSPW xanh 38",
+        "quantity": 1.0,
+        "unit_price": 37166.66,
+        "total_price": 37166.66
+      },
+      {
+        "item_name": "N.yen ng.chat SongYen lon",
+        "quantity": 2.0,
+        "unit_price": 10732.23,
+        "total_price": 21464.46
+      },
+      {
+        "item_name": "Trai vai ng.dg Anmy TLck5",
+        "quantity": 1.0,
+        "unit_price": 35654.06,
+        "total_price": 35654.06
+      },
+      {
+        "item_name": "Banh CHOCO-PIE ORION hg 1",
+        "quantity": 1.0,
+        "unit_price": 21752.58,
+        "total_price": 21752.58
+      },
+      {
+        "item_name": "Chocolate SNICKERS 51g",
+        "quantity": 1.0,
+        "unit_price": 11524.54,
+        "total_price": 11524.54
+      }
+    ]
+  }
+]
+[
+  {
+    "receipt_id": "WIN_01",
+    "store": "WinMart+",
+    "address": null,
+    "purchase_date": "2026-04-25 10:31",
+    "total_amount": 237576,
+    "items": [
+      {
+        "item_name": "LÊ GIA mắm tôm 110g",
+        "quantity": 1.0,
+        "unit_price": 17500,
+        "total_price": 17500
+      },
+      {
+        "item_name": "KEWPIE Nước xốt mè rang chai 500ml",
+        "quantity": 1.0,
+        "unit_price": 133500,
+        "total_price": 113900
+      },
+      {
+        "item_name": "WMNK Táo Royal Gala NZL",
+        "quantity": 1.344,
+        "unit_price": 89900,
+        "total_price": 106176
+      }
+    ]
+  },
+  {
+    "receipt_id": "WIN_02",
+    "store": "WinMart",
+    "address": null,
+    "purchase_date": "2025-04-14 08:45",
+    "total_amount": 73300,
+    "items": [
+      {
+        "item_name": "NAM DƯƠNG Sốt Dầu Dấm Trộn Salad 250g",
+        "quantity": 1.0,
+        "unit_price": 20200,
+        "total_price": 20200
+      },
+      {
+        "item_name": "MỘC CHÂU Sữa thanh trùng k.đường H 900ml",
+        "quantity": 1.0,
+        "unit_price": 40700,
+        "total_price": 40700
+      },
+      {
+        "item_name": "WINECO Xà lách lolo xanh L1 300g",
+        "quantity": 1.0,
+        "unit_price": 15500,
+        "total_price": 12400
+      }
+    ]
+  },
+  {
+    "receipt_id": "WIN_03",
+    "store": "WinMart+",
+    "address": null,
+    "purchase_date": "2025-04-26 18:49",
+    "total_amount": 84327,
+    "items": [
+      {
+        "item_name": "WINECO Xà lách lolo xanh L",
+        "quantity": 0.156,
+        "unit_price": 49900,
+        "total_price": 6227
+      },
+      {
+        "item_name": "VNM SCU Probi light ít đường 65ml",
+        "quantity": 1.0,
+        "unit_price": 26600,
+        "total_price": 22600
+      },
+      {
+        "item_name": "VINAMILK SCU Probi hương dưa gang 65ml",
+        "quantity": 1.0,
+        "unit_price": 26600,
+        "total_price": 22500
+      },
+      {
+        "item_name": "THIÊN NHIÊN XANH Bánh đa nem 75g 40C/gói",
+        "quantity": 1.0,
+        "unit_price": 16500,
+        "total_price": 16500
+      },
+      {
+        "item_name": "Dưa chuột baby (dưa leo) 500g",
+        "quantity": 1.0,
+        "unit_price": 16500,
+        "total_price": 16500
+      }
+    ]
+  },
+  {
+    "receipt_id": "WIN_04",
+    "store": "WinMart",
+    "address": null,
+    "purchase_date": "2025-10-11 14:59",
+    "total_amount": 7990000,
+    "items": [
+      {
+        "item_name": "LA VIE Nước khoáng 500ml",
+        "quantity": 100.0,
+        "unit_price": 119000,
+        "total_price": 7990000
+      }
+    ]
+  },
+  {
+    "receipt_id": "WIN_05",
+    "store": "WinMart+",
+    "address": null,
+    "purchase_date": "2025-04-09 17:11",
+    "total_amount": 125000,
+    "items": [
+      {
+        "item_name": "LC FOOD Viên thả lẩu hỗn hợp 500g",
+        "quantity": 2.0,
+        "unit_price": 125000,
+        "total_price": 125000
+      }
+    ]
+  },
+  {
+    "receipt_id": "WIN_06",
+    "store": "WinMart",
+    "address": null,
+    "purchase_date": null,
+    "total_amount": null,
+    "items": [
+      {
+        "item_name": "WINMART HOME NG c.trên nước hoa túi 1.8kg",
+        "quantity": 60.0,
+        "unit_price": 105000,
+        "total_price": null
+      },
+      {
+        "item_name": "WINMART HOME NG c.trên giữ màu túi 1.8kg",
+        "quantity": 60.0,
+        "unit_price": 95000,
+        "total_price": null
+      },
+      {
+        "item_name": "WINMART HOME NG c.trước tinh dầu túi 2.0kg",
+        "quantity": 12.0,
+        "unit_price": 149000,
+        "total_price": null
+      }
+    ]
+  },
+  {
+    "receipt_id": "WIN_07",
+    "store": "WinMart",
+    "address": null,
+    "purchase_date": "2026-03-06 11:28",
+    "total_amount": 68097,
+    "items": [
+      {
+        "item_name": "WMNK Cam vàng TQ",
+        "quantity": 0.346,
+        "unit_price": 59000,
+        "total_price": 16954
+      },
+      {
+        "item_name": "MEAT DELI [SIG] Thịt heo xay đặc biệt",
+        "quantity": 0.36,
+        "unit_price": 182900,
+        "total_price": 65844
+      },
+      {
+        "item_name": "MEAT DELI Thịt heo xay",
+        "quantity": 0.366,
+        "unit_price": 149900,
+        "total_price": 54863
+      },
+      {
+        "item_name": "MEAT DELI [PRE] Ba rọi rút sườn (S)",
+        "quantity": 0.42,
+        "unit_price": 287900,
+        "total_price": 120918
+      },
+      {
+        "item_name": "MEAT DELI [SIG] Nạc dăm đầu giòn",
+        "quantity": 0.318,
+        "unit_price": 301900,
+        "total_price": 96004
+      },
+      {
+        "item_name": "MEAT DELI [SIG] Nạc dăm đầu giòn",
+        "quantity": 0.376,
+        "unit_price": 301900,
+        "total_price": 113514
+      }
+    ]
+  }
+]

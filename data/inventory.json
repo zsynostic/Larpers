@@ -1,0 +1,46 @@
+[
+  {
+    "id": "inv_01",
+    "name": "Cà chua",
+    "category": "rau",
+    "qty": 4,
+    "unit": "quả",
+    "d_exp": 2.0,
+    "opened": false,
+    "correct_compartment": true,
+    "near_ethylene": false
+  },
+  {
+    "id": "inv_02",
+    "name": "Hành lá",
+    "category": "rau",
+    "qty": 4,
+    "unit": "nhánh",
+    "d_exp": 1.0,
+    "opened": false,
+    "correct_compartment": true,
+    "near_ethylene": false
+  },
+  {
+    "id": "inv_03",
+    "name": "Đậu phụ",
+    "category": "rau",
+    "qty": 1,
+    "unit": "bìa",
+    "d_exp": 3.0,
+    "opened": false,
+    "correct_compartment": true,
+    "near_ethylene": false
+  },
+  {
+    "id": "inv_04",
+    "name": "Trứng gà",
+    "category": "trung",
+    "qty": 7,
+    "unit": "quả",
+    "d_exp": 5.0,
+    "opened": false,
+    "correct_compartment": true,
+    "near_ethylene": false
+  }
+]
