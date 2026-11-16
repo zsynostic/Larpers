@@ -359,6 +359,7 @@ CATEGORIES = [
     "Rau củ", "Trái cây", "Thịt", "Cá & hải sản",
     "Sữa & chế phẩm", "Trứng", "Đồ khô", "Khác"
 ]
+COMPARTMENTS = ["Ngăn mát", "Ngăn đông", "Ngăn rau củ", "Cửa tủ"]
 CATEGORY_TO_ENGINE = {
     "Rau củ": "rau",
     "Trái cây": "rau",
@@ -1242,6 +1243,26 @@ def expiry_status(item):
     return days, w, status
 
 
+# Việc 4 (H.Huy, từ PR #11): xoá hồ sơ thành viên phải qua hộp xác nhận
+@st.dialog("⚠️ Xác nhận xoá thành viên")
+def confirm_delete_member(m_idx: int):
+    m = st.session_state.user_profile["members"][m_idx]
+    st.warning(
+        f"Bạn chắc chắn muốn xoá vĩnh viễn hồ sơ **{m['name']}**? "
+        "Thành viên này sẽ mất khỏi bộ lọc dị ứng và gợi ý món."
+    )
+    c1, c2 = st.columns(2)
+    with c1:
+        if st.button("🗑️ Xoá hẳn", type="primary", use_container_width=True):
+            name = m["name"]
+            del st.session_state.user_profile["members"][m_idx]
+            st.toast(f"🗑️ Đã xoá hồ sơ '{name}'!", icon="👤")
+            st.rerun()
+    with c2:
+        if st.button("Huỷ", use_container_width=True):
+            st.rerun()
+
+
 def all_allergies():
     p = st.session_state.user_profile
     if p["type"] == "Cá nhân":
@@ -1575,9 +1596,7 @@ with profile_tab:
                 chosen_member = st.selectbox("Chọn thành viên muốn xóa", labels, label_visibility="collapsed")
             with col_del:
                 if st.button("🗑️ Xóa thành viên", use_container_width=True):
-                    removed_m = profile["members"].pop(labels.index(chosen_member))
-                    queue_toast(f"Đã xóa thành viên {removed_m['name']}.", "🗑️")
-                    st.rerun()
+                    confirm_delete_member(labels.index(chosen_member))
 
     st.markdown("**Danh sách dị ứng đang được bảo vệ**" + (" (gộp cả gia đình)" if profile_type == "Gia đình" else ""))
     current_allergies = sorted(all_allergies())
@@ -1722,6 +1741,47 @@ with fridge_tab:
             shown = filtered.drop(columns=["ID"])
             bg = {"🔴 Khẩn cấp": "#FEE2E2", "🟡 Cần ăn sớm": "#FEF3C7", "🟢 An toàn": "#DCFCE7"}
             st.markdown(html_table(shown, [bg.get(x, "#FFFFFF") for x in shown["Trạng thái"]]), unsafe_allow_html=True)
+
+        st.markdown("#### Sửa món trong tủ")
+        edit_choices = {
+            f'{x["name"]} — {x["quantity"]:g} {x["unit"]} (hạn {x["expiry_date"].strftime("%d/%m/%Y")})': i
+            for i, x in enumerate(st.session_state.inventory)
+        }
+        chosen_edit = st.selectbox("Chọn món muốn sửa", list(edit_choices.keys()), key="food_edit_pick")
+        editing = st.session_state.inventory[edit_choices[chosen_edit]]
+        with st.form("edit_food_form"):
+            with cell("Tên thực phẩm"):
+                f_name = st.text_input("Tên thực phẩm", value=editing["name"], label_visibility="collapsed")
+            with cell("Số lượng"):
+                f_qty = st.number_input("Số lượng", min_value=0.1, value=float(editing["quantity"]),
+                                        step=0.5, label_visibility="collapsed")
+            with cell("Đơn vị"):
+                f_unit = st.selectbox("Đơn vị",
+                                      ["cái", "quả", "hộp", "gói", "kg", "gram", "lít", "chai", "bó", "củ", "bìa", "phần"],
+                                      index=(["cái", "quả", "hộp", "gói", "kg", "gram", "lít", "chai", "bó", "củ", "bìa", "phần"].index(editing["unit"])
+                                             if editing["unit"] in ["cái", "quả", "hộp", "gói", "kg", "gram", "lít", "chai", "bó", "củ", "bìa", "phần"] else 0),
+                                      label_visibility="collapsed")
+            with cell("Danh mục"):
+                f_cat = st.selectbox("Danh mục", CATEGORIES,
+                                     index=CATEGORIES.index(editing["category"]) if editing["category"] in CATEGORIES else 0,
+                                     label_visibility="collapsed")
+            with cell("Hạn sử dụng"):
+                f_exp = st.date_input("Hạn sử dụng", value=editing["expiry_date"], label_visibility="collapsed")
+            with cell("Ngăn để"):
+                f_comp = st.selectbox("Ngăn để", COMPARTMENTS,
+                                      index=COMPARTMENTS.index(editing.get("compartment", "Ngăn mát"))
+                                      if editing.get("compartment", "Ngăn mát") in COMPARTMENTS else 0,
+                                      label_visibility="collapsed")
+            st.markdown('<div class="table-gap"></div>', unsafe_allow_html=True)
+            save_food = st.form_submit_button("💾 Lưu thay đổi", use_container_width=True)
+        if save_food:
+            if not f_name.strip():
+                st.error("⚠️ Lỗi nhập liệu: Bạn chưa nhập tên thực phẩm.")
+            else:
+                editing.update({"name": f_name.strip(), "quantity": f_qty, "unit": f_unit,
+                                "expiry_date": f_exp, "category": f_cat, "compartment": f_comp})
+                queue_toast(f"Đã cập nhật {f_name.strip()}!", "✏️", "update", f_name.strip())
+                st.rerun()
 
         st.markdown("#### Xử lý thực phẩm trong tủ")
         choices = {
