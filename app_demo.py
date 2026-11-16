@@ -169,8 +169,16 @@ def plan_meals(items, members, recipes, T=3):
         scored.append((score, r, rescued, missing))
 
     scored.sort(key=lambda x: (-x[0], str(x[1].get("name", ""))))
+    # FIX 7: xếp món theo ĐỘ KHẢ THI trước khi chọn top T:
+    #   1) món ĐỦ nguyên liệu (không thiếu gì) luôn đứng đầu;
+    #   2) món còn thiếu chỉ lấp chỗ trống khi chưa đủ T bữa;
+    #   3) món không có bất kỳ nguyên liệu nào trong tủ bị loại hẳn.
+    # Nhờ đó engine tự trả schedule đúng — tầng hiển thị chỉ cần vẽ ra.
+    _full = [s for s in scored if not s[3]]
+    _partial = [s for s in scored if s[3] and len(s[2]) > 0]
+    chosen = (_full + _partial)[: max(1, int(T))]
     schedule = []
-    for i, (score, r, rescued, missing) in enumerate(scored[: max(1, int(T))], start=1):
+    for i, (score, r, rescued, missing) in enumerate(chosen, start=1):
         schedule.append({
             "meal_index": i,
             "dish_name": str(r.get("name", "Món ăn")),
@@ -884,13 +892,14 @@ def deduction_match_score(req_name, inv_name) -> int:
     return 0
 
 
-def find_inventory_for_requirement(req_name):
-    """FIX 1b: chọn món tồn kho còn hàng, chưa quá hạn, khớp tên tốt nhất với nguyên liệu yêu cầu.
-    Trước đây vòng lặp trừ tồn kho dùng name_matches (có thể bị src.engine override) và
-    lấy phần tử đầu tiên khớp, khiến nhiều tình huống không trừ được món nào."""
+def _best_inventory_match(req_name, inventory):
+    """FIX 6: phiên bản thuần của find_inventory_for_requirement — nhận list tồn kho bất kỳ
+    thay vì đọc trực tiếp session_state, để cả lúc SINH GỢI Ý (đánh dấu ✅/🛒 trên thẻ món)
+    lẫn lúc TRỪ TỒN KHO (nút Nấu món này ngay) dùng chung một bộ so khớp -> dấu hiệu trên
+    thẻ món luôn khớp với số món thực sự được trừ."""
     today_d = date.today()
     best, best_score = None, 0
-    for inv_item in st.session_state.inventory:
+    for inv_item in inventory or []:
         exp_date = inv_item.get("expiry_date")
         if isinstance(exp_date, datetime):
             exp_date = exp_date.date()
@@ -906,6 +915,13 @@ def find_inventory_for_requirement(req_name):
         if score > best_score:
             best, best_score = inv_item, score
     return best
+
+
+def find_inventory_for_requirement(req_name):
+    """FIX 1b: chọn món tồn kho còn hàng, chưa quá hạn, khớp tên tốt nhất với nguyên liệu yêu cầu.
+    Trước đây vòng lặp trừ tồn kho dùng name_matches (có thể bị src.engine override) và
+    lấy phần tử đầu tiên khớp, khiến nhiều tình huống không trừ được món nào."""
+    return _best_inventory_match(req_name, st.session_state.inventory)
 
 
 # =====================================================================
@@ -998,6 +1014,11 @@ def generate_meal_recommendation(inventory: list, meal_goal: str, T: int = 3) ->
     for meal in res.get("schedule", []):
         matched = _find_matched_recipe(meal.get("dish_name", ""))
 
+        rescued_list = meal.get("rescued_ingredients", [])
+        rescued_str = ", ".join(rescued_list) if isinstance(rescued_list, list) and rescued_list else "Không có sẵn"
+        missing_list = meal.get("missing_ingredients", [])
+        missing_str = ", ".join(missing_list) if isinstance(missing_list, list) and missing_list else "Đủ nguyên liệu"
+
         # FIX 2b: đọc nguyên liệu từ nhiều tên key phổ biến của recipes.json
         ings = _parse_ings(
             matched.get("req")
@@ -1014,16 +1035,26 @@ def generate_meal_recommendation(inventory: list, meal_goal: str, T: int = 3) ->
             # FIX 2d: dự phòng cuối - dùng danh sách nguyên liệu được "giải cứu" của bữa ăn
             rescued_raw = meal.get("rescued_ingredients", [])
             rescued_names = rescued_raw if isinstance(rescued_raw, list) else [str(rescued_raw)]
-            ings = [
-                {"name": str(n).strip(), "use_qty": 1.0, "unit": "phần"}
-                for n in rescued_names
+            ings = _parse_ings([
+                str(n) for n in rescued_names
                 if str(n).strip() and _fold(n) != "không có sẵn"
-            ]
+            ])
+        if not ings:
+            # FIX 6b: thẻ món không bao giờ hiện trống — nếu mọi nguồn đều rỗng thì
+            # liệt kê ít nhất các nguyên liệu engine báo thiếu (để người dùng biết cần mua gì).
+            ings = _parse_ings([
+                str(n) for n in missing_list
+                if str(n).strip() and _fold(n) != "không có sẵn"
+            ])
 
-        rescued_list = meal.get("rescued_ingredients", [])
-        rescued_str = ", ".join(rescued_list) if isinstance(rescued_list, list) and rescued_list else "Không có sẵn"
-        missing_list = meal.get("missing_ingredients", [])
-        missing_str = ", ".join(missing_list) if isinstance(missing_list, list) and missing_list else "Đủ nguyên liệu"
+        # FIX 6: đánh dấu từng nguyên liệu ĐÃ CÓ trong tủ (✅) hay CHƯA CÓ (🛒 cần mua),
+        # dùng đúng bộ so khớp của việc trừ tồn kho (_best_inventory_match) nên dấu hiệu
+        # trên thẻ món luôn khớp với số món thực sự được trừ khi bấm "Nấu món này ngay".
+        for ing in ings:
+            hit = _best_inventory_match(ing["name"], inventory)
+            ing["available"] = hit is not None
+            ing["inv_name"] = str(hit.get("name", "")) if hit else ""
+        missing_ings = [x["name"] for x in ings if not x.get("available")]
 
         raw_steps = matched.get("steps") or f"Sơ chế nguyên liệu sạch và chế biến món {meal.get('dish_name', '')} chín kỹ. (Cần mua thêm: {missing_str})"
         if isinstance(raw_steps, list):
@@ -1039,13 +1070,24 @@ def generate_meal_recommendation(inventory: list, meal_goal: str, T: int = 3) ->
         ui_recipes.append({
             "title": f"Bữa {meal.get('meal_index', 1)}: {meal.get('dish_name', 'Món ăn')}",
             "raw_dish_name": meal.get("dish_name", "Món ăn"),
+            "meal_no": meal.get("meal_index", 0),
             "prep_time": f"{meal.get('prep_time_min', 20)} phút",
             "priority_note": f"Điểm Engine: {meal.get('score', 0)} · Giải cứu: {rescued_str}",
             "ingredients": ings,
+            "missing_ings": missing_ings,
+            "can_cook": not missing_ings,
+            "have_count": len(ings) - len(missing_ings),
             "steps": steps_text,
             "raw_steps_list": steps_list,
             "blocked_note": f"Gia vị an toàn: {opt_str}",
         })
+
+    # FIX 6c: ưu tiên món ĐỦ nguyên liệu — món còn thiếu chỉ được ghép vào chỗ trống
+    # khi chưa đủ T bữa; món không có bất kỳ nguyên liệu nào trong tủ thì loại hẳn.
+    # Nhờ vậy trang gợi ý không còn "ra món không có nguyên liệu trong tủ".
+    cookable = [u for u in ui_recipes if u["can_cook"]]
+    partial = [u for u in ui_recipes if not u["can_cook"] and u["have_count"] > 0]
+    ui_recipes = cookable + partial[: max(0, int(T) - len(cookable))]
 
     return {
         "status": "OK",
@@ -1752,7 +1794,10 @@ with cook_tab:
             st.caption(f"⏱️ Tổng thời gian: {data.get('total_time', '—')} · 👥 Khẩu phần: {data.get('servings', '—')}")
             st.markdown("**🧺 Nguyên liệu**")
             for x in data.get("ingredients", []):
-                st.markdown(f"- {x['name']}: {x['use_qty']:g} {x['unit']}")
+                # FIX 6: giữ dấu ✅/🛒 từ thẻ gợi ý để người dùng biết món nào có trong tủ
+                mark = "✅" if x.get("available") else "🛒"
+                suffix = "" if x.get("available") else " (chưa có trong tủ)"
+                st.markdown(f"- {mark} {x['name']}: {x['use_qty']:g} {x['unit']}{suffix}")
             st.markdown("**📋 Các bước thực hiện**")
             for i, step in enumerate(data.get("steps", []), start=1):
                 timer = f" · ⏲️ {step['timer_min']} phút" if step.get("timer_min") else ""
@@ -1804,16 +1849,52 @@ with cook_tab:
                     "Hãy bổ sung thêm nguyên liệu vào tủ lạnh để nhận được nhiều gợi ý hơn."
                 )
             else:
+                # FIX 6d: đánh dấu lại theo tồn kho HIỆN TẠI lúc render (dùng đúng bộ
+                # so khớp của việc trừ tồn kho find_inventory_for_requirement) — dấu
+                # ✅/🛒 luôn phản ánh đúng tủ lạnh, kể cả khi người dùng vừa thêm/xóa món.
+                any_cookable = False
+                for r in recipes:
+                    for x in r["ingredients"]:
+                        x["available"] = find_inventory_for_requirement(str(x.get("name", ""))) is not None
+                    r["missing_ings"] = [x["name"] for x in r["ingredients"] if not x["available"]]
+                    r["can_cook"] = not r["missing_ings"]
+                    if r["can_cook"]:
+                        any_cookable = True
+                if recipes and not any_cookable:
+                    st.warning(
+                        "⚠️ Tủ lạnh hiện chưa đủ nguyên liệu trọn vẹn cho món nào. "
+                        "Các gợi ý dưới đây còn thiếu phần đánh dấu 🛒 — hãy bổ sung rồi bấm "
+                        "'Tạo gợi ý món ăn' lại để nhận món nấu được ngay."
+                    )
                 for idx, r in enumerate(recipes):
-                    ing_text = ", ".join(f"{x['name']} ({x['use_qty']:g} {x['unit']})" for x in r["ingredients"]) or "Theo công thức chuẩn"
+                    # FIX 6: từng nguyên liệu có dấu ✅ (đã có trong tủ) / 🛒 (cần mua thêm)
+                    ing_parts = []
+                    for x in r["ingredients"]:
+                        mark = "✅" if x.get("available") else "🛒"
+                        suffix = "" if x.get("available") else " (chưa có trong tủ)"
+                        ing_parts.append(f"{mark} {x['name']} ({x['use_qty']:g} {x['unit']}){suffix}")
+                    ing_text = ", ".join(ing_parts) or "Theo công thức chuẩn"
                     steps_str = " → ".join(map(str, r["steps"])) if isinstance(r["steps"], list) else str(r["steps"])
+                    gia_vi_line = f'<p style="margin:0.35rem 0 0; color:#166534; font-size:0.9rem;">🛡️ {escape(str(r["blocked_note"]))}</p>'
+                    if r.get("can_cook", True):
+                        status_line = (
+                            '<p style="margin:0.35rem 0 0; color:#166534; font-size:0.9rem;">'
+                            '✅ <strong>Đủ nguyên liệu trong tủ</strong> — nấu được ngay, hệ thống sẽ tự trừ đúng các món ✅.</p>'
+                        )
+                    else:
+                        miss_txt = escape(", ".join(r.get("missing_ings", [])) or "một số nguyên liệu")
+                        status_line = (
+                            '<p style="margin:0.35rem 0 0; color:#b45309; font-size:0.9rem;">'
+                            f'🛒 <strong>Cần mua thêm:</strong> {miss_txt}. Món này vẫn nấu được — hệ thống chỉ trừ phần đang có trong tủ.</p>'
+                        )
                     st.markdown(f"""
                     <div class="recipe-card">
-                      <h4>🍽️ {escape(str(r['title']))}</h4>
+                      <h4>🍽️ {escape(str(r['title']))}{' 🛒' if not r.get('can_cook', True) else ''}</h4>
                       <div class="recipe-meta">⏱️ Thời gian: <strong>{escape(str(r['prep_time']))}</strong> · 🎯 {escape(str(r['priority_note']))}</div>
                       <p style="margin:0.35rem 0;"><strong>Nguyên liệu sử dụng:</strong> {escape(ing_text)}</p>
                       <p style="margin:0.35rem 0;"><strong>Cách làm nhanh:</strong> {escape(steps_str)}</p>
-                      <p style="margin:0.35rem 0 0; color:#166534; font-size:0.9rem;">🛡️ {escape(str(r['blocked_note']))}</p>
+                      {status_line}
+                      {gia_vi_line}
                     </div>
                     """, unsafe_allow_html=True)
 
