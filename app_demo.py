@@ -41,18 +41,155 @@ def urgency(days: float) -> float:
     return round(1.0 / (max(0.0, float(days)) + 0.1), 2)
 
 
+# FIX VIỆC 4: Bộ dữ liệu demo nội bộ — dùng khi src/engine.py + data/recipes.json chưa merge.
+# Khi engine thật có mặt, try-import phía dưới sẽ GHI ĐÈ toàn bộ các hàm này.
+_DEMO_RECIPES = [
+    {
+        "name": "Đậu phụ sốt cà chua", "prep_time_min": 20, "tags": ["chinh"],
+        "req": [
+            {"name": "đậu phụ", "amount": 2, "unit": "bìa"},
+            {"name": "cà chua", "amount": 2, "unit": "quả"},
+            {"name": "hành lá", "amount": 1, "unit": "bó"},
+        ],
+        "steps": [
+            "Đậu phụ rửa nhẹ, cắt miếng vuông, chiên sơ vàng hai mặt.",
+            "Cà chua bổ múi cau, phi thơm hành lá rồi đảo cà chua ra nước sốt.",
+            "Cho đậu phụ vào sốt lửa nhỏ 5 phút, nêm vừa ăn, rắc hành lá.",
+        ],
+    },
+    {
+        "name": "Canh trứng cà chua", "prep_time_min": 15, "tags": [],
+        "req": [
+            {"name": "trứng", "amount": 2, "unit": "quả"},
+            {"name": "cà chua", "amount": 2, "unit": "quả"},
+            {"name": "hành lá", "amount": 1, "unit": "bó"},
+        ],
+        "steps": [
+            "Cà chua bổ múi cau, xào sơ cho ra nước.",
+            "Đổ nước đun sôi, đánh tan trứng cho từ từ vào nồi.",
+            "Nêm vừa ăn, tắt bếp, rắc hành lá thái nhỏ.",
+        ],
+    },
+    {
+        "name": "Trứng chiên hành lá", "prep_time_min": 10, "tags": [],
+        "req": [
+            {"name": "trứng", "amount": 3, "unit": "quả"},
+            {"name": "hành lá", "amount": 1, "unit": "bó"},
+        ],
+        "steps": [
+            "Đánh tan trứng với hành lá thái nhỏ, nêm chút muối.",
+            "Đổ vào chảo dầu nóng, chiên vàng hai mặt, cắt miếng vừa ăn.",
+        ],
+    },
+    {
+        "name": "Đậu phụ chiên tỏi ớt", "prep_time_min": 15, "tags": ["chien"],
+        "req": [
+            {"name": "đậu phụ", "amount": 2, "unit": "bìa"},
+            {"name": "tỏi", "amount": 1, "unit": "củ"},
+        ],
+        "steps": [
+            "Tỏi băm nhỏ, phi thơm với dầu.",
+            "Cho đậu phụ vào chiên vàng, rắc ớt, đảo đều tắt bếp.",
+        ],
+    },
+    {
+        "name": "Tôm sốt cà chua", "prep_time_min": 20, "tags": [],
+        "req": [
+            {"name": "tôm", "amount": 300, "unit": "gram"},
+            {"name": "cà chua", "amount": 2, "unit": "quả"},
+        ],
+        "steps": [
+            "Tôm lột vỏ, rửa sạch, ướp chút muối.",
+            "Xào cà chua ra nước, cho tôm vào đảo lửa lớn 3 phút.",
+        ],
+    },
+]
+
+
 def load_json_data():
-    return [], [], []
+    """FIX VIỆC 4: fallback trả về bộ công thức demo thay vì list rỗng,
+    để web chạy end-to-end cả khi src/engine.py chưa nối được."""
+    return [], [], list(_DEMO_RECIPES)
 
 
 def plan_meals(items, members, recipes, T=3):
+    """FIX VIỆC 4: bộ lập kế hoạch dự phòng thực sự hoạt động:
+    chặn dị ứng/chế độ ăn -> chấm điểm giải cứu theo urgency -> trả schedule đủ trường
+    để UI hiển thị, trừ tồn kho và thống kê. Engine thật sẽ ghi đè hàm này khi nối được."""
     if not items:
         return {
             "status": "SAFE_REFUSAL",
             "reason": "Tủ lạnh hiện đang trống.",
             "suggestion": "Hãy thêm nguyên liệu vào tủ lạnh trước khi gợi ý.",
         }
-    return {"status": "OK", "schedule": [], "expiry_alerts": []}
+
+    allergies, has_chay = set(), False
+    for m in members or []:
+        for a in (m.get("allergies") or m.get("allergens") or []):
+            if str(a).strip() and _fold(a) != "khác":
+                allergies.add(str(a).strip())
+        if "chay" in (m.get("diet") or []):
+            has_chay = True
+
+    meat_tokens = {"thịt", "tôm", "cua", "cá", "mực", "gà", "bò", "heo"}
+    safe_recipes = []
+    for r in recipes or []:
+        req_names = [str(q.get("name", "")) for q in r.get("req", []) if isinstance(q, dict)]
+        if has_chay and any(set(_fold(n).split()) & meat_tokens for n in req_names):
+            continue
+        if any(matches_allergen(n, a) for n in req_names for a in allergies):
+            continue
+        safe_recipes.append(r)
+
+    if not safe_recipes:
+        allergy_txt = ", ".join(sorted(allergies)) if allergies else "ràng buộc chế độ ăn"
+        return {
+            "status": "SAFE_REFUSAL",
+            "reason": f"Không còn món nào an toàn với {allergy_txt} của các thành viên.",
+            "suggestion": "Hãy điều chỉnh danh sách dị ứng trong hồ sơ hoặc bổ sung nguyên liệu khác.",
+        }
+
+    scored = []
+    for r in safe_recipes:
+        rescued, missing, score = [], [], 0.0
+        for q in r.get("req", []):
+            nm = str(q.get("name", ""))
+            hit = None
+            for it in items:
+                if float(it.get("qty", it.get("quantity", 0)) or 0) <= 0:
+                    continue
+                if name_matches(nm, str(it.get("name", ""))):
+                    hit = it
+                    break
+            if hit is not None:
+                score += 2.0 + urgency(effective_expiry(hit, 0.0))
+                rescued.append(str(hit.get("name", "")))
+            else:
+                missing.append(nm)
+        scored.append((score, r, rescued, missing))
+
+    scored.sort(key=lambda x: (-x[0], str(x[1].get("name", ""))))
+    schedule = []
+    for i, (score, r, rescued, missing) in enumerate(scored[: max(1, int(T))], start=1):
+        schedule.append({
+            "meal_index": i,
+            "dish_name": str(r.get("name", "Món ăn")),
+            "prep_time_min": int(r.get("prep_time_min", r.get("prep_time", 20)) or 20),
+            "score": round(score, 2),
+            "rescued_ingredients": rescued,
+            "missing_ingredients": missing,
+        })
+
+    expiry_alerts = []
+    for it in items:
+        try:
+            days = effective_expiry(it, 0.0)
+        except Exception:
+            continue
+        if days <= 1.0:
+            expiry_alerts.append(f"🔴 {it.get('name', 'Thực phẩm')}: hạn thực tế còn khoảng {max(0.0, days):.1f} ngày — ưu tiên dùng ngay.")
+
+    return {"status": "OK", "schedule": schedule, "expiry_alerts": expiry_alerts}
 
 
 def _fold(s: str) -> str:
@@ -93,10 +230,34 @@ except Exception as e:
     _IMPORT_ERRORS.append(f"src.notify ({e})")
 
     def render_expiry_banners(inventory, eff_fn=None):
-        pass
+        """FIX VIỆC 4: banner cảnh báo hạn dự phòng (bản cũ là pass -> banner chết
+        khi src.notify chưa nối). Có src.notify thật thì bản thật tự ghi đè."""
+        urgent, soon = [], []
+        for it in inventory or []:
+            try:
+                days = eff_fn(it) if eff_fn else effective_expiry(to_engine_item(it), 0.0)
+            except Exception:
+                continue
+            if days <= 1.0:
+                urgent.append(f"{it.get('name', 'Thực phẩm')} (còn khoảng {max(0.0, days):.1f} ngày)")
+            elif days <= 3.0:
+                soon.append(f"{it.get('name', 'Thực phẩm')} (còn khoảng {max(0.0, days):.1f} ngày)")
+        if urgent:
+            st.error("🔴 Khẩn cấp — dùng ngay hoặc bỏ: " + ", ".join(urgent))
+        if soon:
+            st.warning("🟡 Cần ăn sớm trong 1–3 ngày tới: " + ", ".join(soon))
 
     def notify_action(action_type, target_name="", members=None):
-        pass
+        """FIX VIỆC 4: dự phòng kiểm tra dị ứng khi thêm món (bản cũ là pass)."""
+        if action_type == "add" and target_name and members:
+            hits = sorted({
+                str(m.get("name", "thành viên"))
+                for m in members
+                for a in (m.get("allergies") or m.get("allergens") or [])
+                if str(a).strip() and _fold(a) != "khác" and matches_allergen(target_name, str(a))
+            })
+            if hits:
+                st.toast(f"Cảnh báo dị ứng: {target_name} trùng dị ứng của {', '.join(hits)}!", icon="⚠️")
 
 try:
     from src.router import ChefGuardNLRouter
@@ -104,7 +265,62 @@ try:
 except Exception as e:
     ROUTER_OK = False
     _IMPORT_ERRORS.append(f"src.router ({e})")
-    ChefGuardNLRouter = None
+
+    # FIX VIỆC 4: router dự phòng bằng từ khóa — chat NL luôn có phản hồi kể cả khi
+    # src.router chưa merge. Router thật (ChefGuardNLRouter của team) sẽ ghi đè class này.
+    import re as _re
+
+    class ChefGuardNLRouter:
+        _ADD_RE = _re.compile(
+            r"(\d+(?:[.,]\d+)?)\s*(kg|kilo|gram|gr|g|lít|lit|l|ml|quả|cái|hộp|gói|chai|bó|củ|bìa|phần)?\s*(.+)$",
+            _re.IGNORECASE,
+        )
+
+        def _parse_add(self, query: str):
+            q = str(query or "").strip()
+            q = _re.sub(r"^(thêm|mua|bỏ vào tủ|cho vào tủ|thêm vào tủ)\s*", "", q, flags=_re.IGNORECASE).strip()
+            m = self._ADD_RE.search(q)
+            if not m:
+                return None
+            qty = float(str(m.group(1)).replace(",", "."))
+            unit = (m.group(2) or "phần").lower()
+            name = m.group(3)
+            name = _re.sub(r"\s*(vào tủ lạnh|vào tủ|nhé|nha)\s*$", "", name, flags=_re.IGNORECASE).strip()
+            if not name:
+                return None
+            return {
+                "name": name.strip().capitalize(),
+                "quantity": qty,
+                "unit": unit,
+                "days_left": 5,
+            }
+
+        def route_and_respond(self, query, inventory=None, members=None):
+            q = _fold(query)
+            if any(k in q for k in ("ăn gì", "gợi ý", "thực đơn", "nấu gì", "đói", "bữa")):
+                return {"type": "RECOMMEND", "data": {}, "reply": "Đã tạo gợi ý thực đơn."}
+            if any(k in q for k in ("thêm", "mua", "cho vào tủ", "bỏ vào tủ")):
+                item = self._parse_add(str(query))
+                if item:
+                    return {
+                        "type": "ADD_ITEM",
+                        "item": item,
+                        "reply": f"Đã thêm {item['name']} ({item['quantity']:g} {item['unit']}) vào tủ lạnh.",
+                    }
+                return {"type": "TEXT", "reply": "Mình chưa hiểu món cần thêm. Ví dụ: 'thêm 1 kg thịt bò vào tủ lạnh'."}
+            if any(k in q for k in ("hết hạn", "sắp hỏng", "cảnh báo", "còn bao lâu")):
+                urgent = [
+                    str(it.get("name", "?"))
+                    for it in (inventory or [])
+                    if item_effective_days(it) <= 1.0
+                ]
+                if urgent:
+                    return {"type": "TEXT", "reply": "Đang khẩn cấp (≤ 1 ngày): " + ", ".join(urgent) + ". Hãy bấm 'Tạo gợi ý món ăn' để giải cứu ngay!"}
+                return {"type": "TEXT", "reply": "Tốt lắm, hiện không có món nào ở mức khẩn cấp (≤ 1 ngày)."}
+            return {
+                "type": "TEXT",
+                "reply": "Mình có thể: gợi ý thực đơn ('hôm nay ăn gì'), thêm thực phẩm ('thêm 1 kg thịt bò'), hoặc kiểm tra đồ sắp hết hạn ('có gì sắp hết hạn?').",
+            }
 
 try:
     for _k, _v in {
@@ -395,6 +611,12 @@ div[data-testid="stMetric"] {
 .stApp .legend-red { background: #fee2e2; color: #991b1b; }
 .stApp .legend-yellow { background: #fef3c7; color: #92400e; }
 .stApp .legend-green { background: #dcfce7; color: #166534; }
+/* FIX VIỆC 1: ẩn chữ tiếng Anh mặc định của Streamlit (Deploy, Main menu) */
+[data-testid="stToolbar"] { display: none !important; }
+[data-testid="stDeployButton"] { display: none !important; }
+[data-testid="stMainMenu"] { display: none !important; }
+header[data-testid="stHeader"] button { display: none !important; }
+
 @media (max-width: 700px) { .hero-emoji { display: none; } }
 </style>
 """, unsafe_allow_html=True)
@@ -1029,7 +1251,8 @@ except TypeError:  # notify.py bản gốc chưa có tham số eff_fn
     render_expiry_banners(st.session_state.inventory)
 
 if not ENGINE_OK:
-    st.sidebar.warning("⚠️ Đang dùng engine dự phòng (`src/engine.py` chưa nối được).")
+    # FIX VIỆC 4: thông báo trung lập — fallback demo vẫn chạy đầy đủ end-to-end
+    st.sidebar.caption("⚙️ Đang dùng bộ dữ liệu demo nội bộ. Khi team merge `src/engine.py`, hệ thống tự chuyển sang engine thật.")
 if _IMPORT_ERRORS:
     with st.sidebar.expander("Chi tiết module chưa nối"):
         for err in _IMPORT_ERRORS:
@@ -1093,6 +1316,9 @@ if send_chat and chat_input.strip():
     st.rerun()
 
 st.sidebar.markdown("---")
+if not st.session_state.chat_history:
+    # FIX VIỆC 1: empty state cho khung chat khi chưa có tin nhắn nào
+    st.sidebar.info("🤖 ChefGuard sẵn sàng! Hỏi thử: 'hôm nay ăn gì' hoặc 'thêm 1 kg thịt bò'.")
 for msg in reversed(st.session_state.chat_history[-3:]):
     if msg["role"] == "user":
         st.sidebar.info(f"🧑 {msg['text']}")
@@ -1105,6 +1331,26 @@ profile_tab, fridge_tab, cook_tab, stats_tab = st.tabs([
     "🍳 Gợi ý nấu ăn",
     "📊 Thống kê"
 ])
+
+# FIX VIỆC 1: giữ người dùng ở đúng tab sau các thao tác gây rerun
+_focus = int(st.session_state.get("_focus_tab", -1))
+if 0 <= _focus <= 3:
+    st.session_state._focus_tab = -1
+    components.html(
+        f"""
+<script>
+(function() {{
+  setTimeout(function() {{
+    var tabs = window.parent.document.querySelectorAll('[role=tab]');
+    if (tabs.length > {_focus}) {{
+      tabs[{_focus}].click();
+    }}
+  }}, 120);
+}})();
+</script>
+""",
+        height=0,
+    )
 
 
 # =====================================================================
@@ -1468,7 +1714,9 @@ with cook_tab:
     st.caption("Hệ thống ưu tiên giải cứu thực phẩm sắp hết hạn và tự động loại trừ các thành phần gây dị ứng.")
 
     if not ENGINE_OK:
-        st.warning("⚠️ Engine thật chưa nối được nên chưa thể gợi ý món. Xem chi tiết ở thanh bên.")
+        # FIX VIỆC 1: bỏ cảnh báo kỹ thuật to màu — fallback demo đã chạy được end-to-end,
+        # trạng thái module chỉ hiển thị gọn ở thanh bên.
+        st.caption("⚙️ Đang dùng bộ dữ liệu demo nội bộ — engine thật sẽ tự được dùng khi kết nối thành công.")
 
     cooking = st.session_state.cooking_detail
     if cooking is not None:
@@ -1616,6 +1864,10 @@ with cook_tab:
                             "data": get_cooking_instructions(r),
                         }
                         st.session_state.last_recommendation = None
+                        # FIX VIỆC 1: sau khi nấu, ép UI quay lại tab Gợi ý nấu ăn
+                        # để người dùng thấy ngay màn hình "Đã trừ..." (tab Streamlit
+                        # bị reset về tab đầu sau rerun khi nội dung tab thay đổi mạnh)
+                        st.session_state._focus_tab = 2
                         queue_toast(f"Đã nấu {r['title']} (giải cứu {used_items_count} nguyên liệu)!", "🍳")
                         st.rerun()
 
