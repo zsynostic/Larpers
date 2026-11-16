@@ -9,6 +9,10 @@ def strip_accents(text: str) -> str:
     text = ''.join(char for char in text if unicodedata.category(char) != 'Mn')
     return text.replace('đ', 'd').replace('Đ', 'D').lower().strip()
 
+def has_keyword(text: str, keywords: list) -> bool:
+    """So khớp theo ranh giới từ, tránh khớp nhầm substring (vd 'an gi' trong 'an gi cung duoc')"""
+    return any(re.search(rf"\b{re.escape(kw)}\b", text) for kw in keywords)    
+
 class ChefGuardNLRouter:
     def __init__(self):
         pass
@@ -54,7 +58,7 @@ class ChefGuardNLRouter:
         q_no = strip_accents(raw_text)
 
         # KỊCH BẢN 1: THÊM THỰC PHẨM
-        if q_no.startswith("them") or "them vao" in q_no or q_no.startswith("mua"):
+        if re.match(r"(them|mua)\b", q_no) or "them vao" in q_no:
             parsed = self.parse_add_item(raw_text)
             if parsed["success"]:
                 return {
@@ -68,7 +72,7 @@ class ChefGuardNLRouter:
             }
 
         # KỊCH BẢN 2: HỎI TỒN KHO TRONG TỦ
-        if any(kw in q_no for kw in ["trong tu con gi", "tu lanh con gi", "con gi trong tu", "co gi de an", "trong tu co gi"]):
+        if has_keyword(q_no, ["trong tu con gi", "tu lanh con gi", "con gi trong tu", "co gi de an", "trong tu co gi"]):
             if not inventory:
                 return {
                     "type": "TEXT",
@@ -85,12 +89,9 @@ class ChefGuardNLRouter:
             }
 
         # KỊCH BẢN 3: GỢI Ý MÓN ĂN
-        if any(kw in q_no for kw in ["nau gi", "an gi", "thuc don", "mon gi"]):
-            return self._call_or_mock_engine(inventory, members, recipes)
-
-        # KỊCH BẢN 4: CÂU HỎI MƠ HỒ
-        if any(kw in q_no for kw in ["doi qua", "an gi cung duoc", "sao cung duoc", "met qua"]):
-            return {
+        if has_keyword(q_no, ["doi qua", "an gi cung duoc", 
+                       "nau gi cung duoc","gi cung duoc", "sao cung duoc", "met qua"]):
+            return{
                 "type": "TEXT",
                 "reply": (
                     "ChefGuard thấy bạn đang đói nhưng chưa rõ ràng buộc! "
@@ -98,6 +99,10 @@ class ChefGuardNLRouter:
                     "và bạn muốn **ưu tiên nấu đồ sắp hết hạn trong tủ** hay muốn đi chợ mua thêm món mới?"
                 )
             }
+
+        # KỊCH BẢN 4: CÂU HỎI MƠ HỒ
+        if has_keyword(q_no, ["nau gi", "an gi", "thuc don", "mon gi"]):
+            return self._call_or_mock_engine(inventory, members, recipes)
 
         # KỊCH BẢN 5: NGOÀI PHẠM VI
         return {
