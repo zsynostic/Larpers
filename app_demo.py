@@ -68,12 +68,12 @@ except Exception as e:
         pass
 
 try:
-    from src.router import ChefGuardNLRouter
+    from src.router import ChefGuardRouter
     ROUTER_OK = True
 except Exception as e:
     ROUTER_OK = False
     _IMPORT_ERRORS.append(f"src.router ({e})")
-    ChefGuardNLRouter = None
+    ChefGuardRouter = None
 
 try:
     for _k, _v in {
@@ -824,7 +824,7 @@ st.sidebar.title("🤖 Hỏi ChefGuard")
 with st.sidebar.form("chat_form", clear_on_submit=True):
     chat_input = st.text_input(
         "Gõ câu lệnh:",
-        placeholder="VD: them 2 qua ca chua han 5 ngay...",
+        placeholder="VD: hôm nay ăn gì, đói quá, gợi ý thực đơn...",
     )
     send_chat = st.form_submit_button("🚀 Gửi lệnh", use_container_width=True)
 
@@ -833,40 +833,53 @@ if send_chat and chat_input.strip():
     st.session_state.chat_history.append({"role": "user", "text": user_q})
     members_now = build_universal_members()
 
-    if ChefGuardNLRouter is not None:
-        router = ChefGuardNLRouter()
-        resp = router.route_and_respond(
-            query=user_q,
-            inventory=st.session_state.inventory,
-            members=members_now,
-        )
-    else:
-        resp = {"type": "TEXT", "reply": "Module router chưa được tải. Hãy dùng các tab chính để thao tác."}
+    if ChefGuardRouter is not None:
+        router = ChefGuardRouter()
+        routed = router.route(user_text=user_q)
+        route_type = routed.get("route")
+        route_msg = routed.get("message", "")
 
-    r_type = resp.get("type")
-    if r_type == "ADD_ITEM" and resp.get("item"):
-        clean_item = normalize_router_item(resp["item"])
-        st.session_state.inventory.append(clean_item)
-        queue_toast(f"Đã thêm {clean_item['name']} vào tủ lạnh!", "🥬", "add", clean_item["name"], members_now)
-        st.session_state.chat_history.append({"role": "assistant", "text": resp.get("reply", f"Đã thêm {clean_item['name']}.")})
-    elif r_type == "RECOMMENDATION":
-        data = resp.get("data", {})
-        if data.get("status") == "SAFE_REFUSAL":
-            msg_txt = f"🛡️ **CHẶN AN TOÀN:** {data.get('reason', '')}\n💡 {data.get('suggestion', '')}"
+        if route_type == "ROUTE_RECOMMEND":
+            rec_data = generate_meal_recommendation(
+                inventory=st.session_state.inventory,
+                allergies=all_allergies(),
+                meal_goal="Ưu tiên giải cứu đồ sắp hết hạn",
+                T=3,
+            )
+            st.session_state.last_recommendation = rec_data
+            if rec_data.get("status") == "SAFE_REFUSAL":
+                msg_txt = (
+                    f"{route_msg}\n\n"
+                    f"🛡️ **CHẶN AN TOÀN:** {rec_data.get('reason', '')}\n"
+                    f"💡 {rec_data.get('suggestion', '')}"
+                )
+            else:
+                recipes = rec_data.get("recipes", [])
+                if not recipes:
+                    msg_txt = f"{route_msg}\n\nChưa tìm thấy món phù hợp với nguyên liệu hiện có."
+                else:
+                    lines = [f"{route_msg}\n\n🎯 **GỢI Ý THỰC ĐƠN:**"]
+                    for r in recipes:
+                        lines.append(f"• 🍲 **{r['title']}** ({r['prep_time']}) — {r['priority_note']}")
+                    msg_txt = "\n".join(lines)
             st.session_state.chat_history.append({"role": "assistant", "text": msg_txt})
+
+        elif route_type == "ROUTE_CLARIFICATION":
+            st.session_state.chat_history.append({
+                "role": "assistant",
+                "text": f"🤔 **Cần làm rõ (R5):** {route_msg}"
+            })
+
         else:
-            lines = ["🎯 **GỢI Ý THỰC ĐƠN:**"]
-            for idx_s, s in enumerate(data.get("schedule", []), start=1):
-                order_num = s.get("meal_index", s.get("order", idx_s))
-                dish = s.get("dish_name", "Món ăn")
-                ctime = s.get("cooking_time", f"{s.get('prep_time_min', 20)} phút")
-                rescued = s.get("rescued_ingredients", [])
-                if isinstance(rescued, list):
-                    rescued = ", ".join(rescued) or "Không"
-                lines.append(f"{order_num}. 🍲 **{dish}** ({ctime}) — Cứu: {rescued}")
-            st.session_state.chat_history.append({"role": "assistant", "text": "\n".join(lines)})
+            st.session_state.chat_history.append({
+                "role": "assistant",
+                "text": route_msg or "Đã xử lý yêu cầu."
+            })
     else:
-        st.session_state.chat_history.append({"role": "assistant", "text": resp.get("reply", "Đã xử lý yêu cầu.")})
+        st.session_state.chat_history.append({
+            "role": "assistant",
+            "text": "Module router chưa được tải. Hãy dùng các tab chính để thao tác."
+        })
     st.rerun()
 
 st.sidebar.markdown("---")
