@@ -1,7 +1,7 @@
 import os
 import sys
 import unicodedata
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from html import escape
 import pandas as pd
 import streamlit as st
@@ -12,9 +12,10 @@ if ROOT_DIR not in sys.path:
     sys.path.insert(0, ROOT_DIR)
 
 # =====================================================================
-# ĐIỂM 1: IMPORT CÓ CỜ KIỂM TRA (IMPORT TỪNG HÀM ĐỘC LẬP)
+# IMPORT CÓ CỜ KIỂM TRA + BẢN DỰ PHÒNG
 # =====================================================================
 _IMPORT_ERRORS = []
+
 
 def normalize_name(text: str) -> str:
     text = str(text).strip().lower().replace("đ", "d")
@@ -23,20 +24,26 @@ def normalize_name(text: str) -> str:
         if unicodedata.category(c) != "Mn"
     )
 
+
 def effective_expiry(item: dict, t_curr: float = 0.0) -> float:
-    d_rem = float(item.get("d_exp", 3.0)) - t_curr
-    usda = {"sua": 7.0, "thit": 2.0, "rau": 3.0, "trung": 5.0}
-    cat = normalize_name(item.get("category", "rau"))
-    t_open = usda.get(cat, 3.0) if item.get("opened") else d_rem
+    """Dự phòng: cùng công thức với src/engine.py."""
+    base = float(item.get("d_exp", 3.0)) - t_curr
     k_temp = 1.0 if item.get("correct_compartment", True) else 0.2
     k_eth = 0.5 if item.get("near_ethylene", False) else 1.0
-    return min(d_rem, t_open * k_temp * k_eth)
+    if item.get("opened"):
+        usda = {"sua": 7.0, "thit": 2.0, "rau": 3.0, "trung": 5.0}
+        t_open = usda.get(normalize_name(item.get("category", "rau")), 3.0)
+        return min(base, t_open * k_temp * k_eth)
+    return base * k_temp * k_eth
+
 
 def urgency(days: float) -> float:
     return round(1.0 / (max(0.0, float(days)) + 0.1), 2)
 
+
 def load_json_data():
     return [], [], []
+
 
 def plan_meals(items, members, recipes, T=3):
     if not items:
@@ -47,15 +54,37 @@ def plan_meals(items, members, recipes, T=3):
         }
     return {"status": "OK", "schedule": [], "expiry_alerts": []}
 
+
+def _fold(s: str) -> str:
+    return " ".join(unicodedata.normalize("NFC", str(s or "")).lower().split())
+
+
+def name_matches(req_name: str, inv_name: str) -> bool:
+    """Dự phòng: cụm từ của nguyên liệu nằm trọn (theo từ, giữ dấu) trong tên tồn kho."""
+    req, inv = _fold(req_name).split(), _fold(inv_name).split()
+    n = len(req)
+    return n > 0 and any(inv[i:i + n] == req for i in range(len(inv) - n + 1))
+
+
+def matches_allergen(item_name: str, allergen: str) -> bool:
+    """Dự phòng: khớp theo từ, giữ dấu (không có nhóm dị nguyên)."""
+    a = _fold(allergen)
+    return bool(a) and a != "khác" and name_matches(a, item_name)
+
+
 try:
     import src.engine as _eng
     ENGINE_OK = True
-    for _fn_name in ("effective_expiry", "urgency", "plan_meals", "load_json_data", "normalize_name"):
+    for _fn_name in (
+        "effective_expiry", "urgency", "plan_meals", "load_json_data",
+        "normalize_name", "name_matches", "matches_allergen",
+    ):
         if hasattr(_eng, _fn_name):
             globals()[_fn_name] = getattr(_eng, _fn_name)
 except Exception as e:
     ENGINE_OK = False
     _IMPORT_ERRORS.append(f"src.engine ({e})")
+
 try:
     from src.notify import render_expiry_banners, notify_action
     NOTIFY_OK = True
@@ -63,19 +92,19 @@ except Exception as e:
     NOTIFY_OK = False
     _IMPORT_ERRORS.append(f"src.notify ({e})")
 
-    def render_expiry_banners(inventory):
+    def render_expiry_banners(inventory, eff_fn=None):
         pass
 
     def notify_action(action_type, target_name="", members=None):
         pass
 
 try:
-    from src.router import ChefGuardRouter
+    from src.router import ChefGuardNLRouter
     ROUTER_OK = True
 except Exception as e:
     ROUTER_OK = False
     _IMPORT_ERRORS.append(f"src.router ({e})")
-    ChefGuardRouter = None
+    ChefGuardNLRouter = None
 
 try:
     for _k, _v in {
@@ -133,7 +162,7 @@ NAME_EMOJI = {
     "cam": "🍊", "chanh": "🍋", "nho": "🍇", "dâu": "🍓", "xoài": "🥭",
     "dưa hấu": "🍉", "gà": "🍗", "heo": "🥓", "bò": "🥩", "tôm": "🦐",
     "cua": "🦀", "mực": "🦑", "cá": "🐟", "sữa": "🥛", "phô mai": "🧀",
-    "bơ": "🧈", "trứng": "🥚", "gạo": "🍚", "mì": "🍜", "bánh mì": "🍞",
+    "bơ": "🧈", "trứng": "🥚", "đậu phụ": "🫘", "đậu hũ": "🫘", "gạo": "🍚", "mì": "🍜", "bánh mì": "🍞",
 }
 DAYS_VN = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"]
 
@@ -389,7 +418,7 @@ components.html("""
     const form = el.closest('[data-testid="stForm"]');
     if (!form) return;
 
-    // Nếu form nằm trong sidebar (khung chat NL) thì để Enter gửi lệnh bình thường
+    // Form trong sidebar (khung chat NL): để Enter gửi lệnh bình thường
     if (form.closest('[data-testid="stSidebar"]')) return;
 
     const isSelect = el.getAttribute("role") === "combobox" || el.closest('[data-baseweb="select"]');
@@ -434,7 +463,7 @@ def render_empty_state(icon: str, title: str, subtitle: str):
 
 
 def render_safe_refusal(payload: dict):
-    """Việc 3: Render dict {status, reason, suggestion} thành thẻ cảnh báo đẹp, không dump JSON thô."""
+    """Render dict {status, reason, suggestion} thành thẻ cảnh báo, không dump JSON thô."""
     status_label = escape(str(payload.get("status", "SAFE_REFUSAL")))
     reason = escape(str(payload.get("reason", "Hệ thống từ chối đề xuất món ăn do phát hiện rủi ro an toàn thực phẩm.")))
     suggestion = escape(str(payload.get("suggestion", "Vui lòng kiểm tra lại nguyên liệu trong tủ lạnh hoặc điều chỉnh tùy chọn.")))
@@ -447,6 +476,14 @@ def render_safe_refusal(payload: dict):
       <div class="refusal-suggestion">💡 <strong>Gợi ý xử lý:</strong> {suggestion}</div>
     </div>
     """, unsafe_allow_html=True)
+
+
+def render_recommendation_problem(rec: dict):
+    """SAFE_REFUSAL -> thẻ đỏ; trạng thái lỗi khác (vd NO_RECIPES) -> cảnh báo thường."""
+    if rec.get("status") == "SAFE_REFUSAL":
+        render_safe_refusal(rec)
+    else:
+        st.warning(f"⚠️ {rec.get('reason', 'Không tạo được gợi ý.')} {rec.get('suggestion', '')}")
 
 
 def html_table(df, row_colors=None):
@@ -469,7 +506,7 @@ def cell(label):
 
 
 # =====================================================================
-# CHUẨN HÓA DỮ LIỆU ĐỒNG NHẤT GIỮA UI <-> ENGINE <-> ROUTER <-> NOTIFY
+# CHUẨN HÓA DỮ LIỆU UI <-> ENGINE <-> ROUTER <-> NOTIFY
 # =====================================================================
 def normalize_router_item(raw_item: dict) -> dict:
     """Đảm bảo item từ router ADD_ITEM luôn có đủ expiry_date (date), category, quantity, unit."""
@@ -479,11 +516,11 @@ def normalize_router_item(raw_item: dict) -> dict:
         try:
             exp_date = date.fromisoformat(exp_val)
         except ValueError:
-            exp_date = today + timedelta(days=int(float(raw_item.get("d_exp", 5))))
+            exp_date = today + timedelta(days=int(float(raw_item.get("days_left", raw_item.get("d_exp", 5)))))
     elif isinstance(exp_val, date):
         exp_date = exp_val
     else:
-        exp_date = today + timedelta(days=int(float(raw_item.get("d_exp", 5))))
+        exp_date = today + timedelta(days=int(float(raw_item.get("days_left", raw_item.get("d_exp", 5)))))
 
     raw_cat = str(raw_item.get("category", "Khác"))
     if raw_cat in CATEGORIES:
@@ -505,7 +542,7 @@ def normalize_router_item(raw_item: dict) -> dict:
 
 
 def to_engine_item(ui_item: dict) -> dict:
-    """Chuyển item từ UI sang dict cho src/engine.py (và giữ cả expiry_date cho notify.py)."""
+    """Chuyển item từ UI sang dict cho src/engine.py (giữ cả expiry_date cho notify.py)."""
     exp_date = ui_item.get("expiry_date")
     if not isinstance(exp_date, date):
         exp_date = date.today() + timedelta(days=int(float(ui_item.get("d_exp", 3))))
@@ -524,7 +561,7 @@ def to_engine_item(ui_item: dict) -> dict:
 
 
 def build_universal_members() -> list[dict]:
-    """Tạo danh sách thành viên chứa đồng thời cả 'allergies' lẫn 'allergens', 'diet', 'health_risks'."""
+    """Danh sách thành viên chứa cả 'allergies' lẫn 'allergens', 'diet', 'health_risks'."""
     p = st.session_state.user_profile
     if p["type"] == "Cá nhân":
         allergies_list = [a for a in p.get("allergies", []) if a != "Khác"]
@@ -549,7 +586,8 @@ def build_universal_members() -> list[dict]:
 
 
 def deduct_inventory_quantity(inv_item: dict, req_qty: float, req_unit: str):
-    """Quy đổi đơn vị cơ bản (kg<->gram, lít<->ml) khi trừ tồn kho."""
+    """Quy đổi đơn vị cơ bản (kg<->gram, lít<->ml) khi trừ tồn kho.
+    Khác họ đơn vị (vd 'củ' với 'gram') -> trừ tối đa 1 đơn vị tồn kho."""
     inv_u = normalize_name(inv_item.get("unit", ""))
     req_u = normalize_name(req_unit)
     inv_q = float(inv_item.get("quantity", 0.0))
@@ -571,20 +609,116 @@ def deduct_inventory_quantity(inv_item: dict, req_qty: float, req_unit: str):
 
 
 # =====================================================================
+# FIX 1: BỘ SO KHỚP DÀNH RIÊNG CHO VIỆC TRỪ TỒN KHO
+# (tự chủ - không phụ thuộc name_matches/normalize_name bị src.engine override,
+#  không phân biệt hoa/thường, dấu tiếng Việt, khoảng trắng thừa)
+# =====================================================================
+def _local_normalize(text) -> str:
+    text = str(text or "").strip().lower().replace("đ", "d")
+    return "".join(
+        c for c in unicodedata.normalize("NFD", text)
+        if unicodedata.category(c) != "Mn"
+    )
+
+
+def _local_tokens(text) -> list:
+    return _local_normalize(" ".join(str(text or "").split())).split()
+
+
+def deduction_match_score(req_name, inv_name) -> int:
+    """Điểm khớp tên nguyên liệu với tồn kho:
+    5 = trùng tên hoàn toàn; 4 = cụm từ yêu cầu nằm trong tên tồn kho;
+    3 = cụm từ tồn kho (>=2 từ) nằm trong yêu cầu; 2/1 = chuỗi chứa nhau; 0 = không khớp."""
+    req_t = _local_tokens(req_name)
+    inv_t = _local_tokens(inv_name)
+    if not req_t or not inv_t:
+        return 0
+    if req_t == inv_t:
+        return 5
+    n = len(req_t)
+    if n <= len(inv_t) and any(inv_t[i:i + n] == req_t for i in range(len(inv_t) - n + 1)):
+        return 4
+    m = len(inv_t)
+    if m >= 2 and m <= n and any(req_t[i:i + m] == inv_t for i in range(n - m + 1)):
+        return 3
+    # FIX: cụm từ chung dài >= 2 từ (vd: "thịt bò xay" vẫn khớp "THỊT BÒ MỸ")
+    best_run = 0
+    for i in range(n):
+        for j in range(len(inv_t)):
+            k = 0
+            while i + k < n and j + k < len(inv_t) and req_t[i + k] == inv_t[j + k]:
+                k += 1
+            best_run = max(best_run, k)
+    if best_run >= 2:
+        return 3
+    # FIX: tồn kho 1 từ nằm trong yêu cầu nhiều từ (vd: "Tôm" khớp "tôm sú")
+    if len(inv_t) == 1 and inv_t[0] in req_t:
+        return 2
+    req_s, inv_s = _local_normalize(req_name), _local_normalize(inv_name)
+    if len(req_s) >= 4 and req_s in inv_s:
+        return 2
+    if len(inv_s) >= 4 and inv_s in req_s:
+        return 1
+    return 0
+
+
+def find_inventory_for_requirement(req_name):
+    """FIX 1b: chọn món tồn kho còn hàng, chưa quá hạn, khớp tên tốt nhất với nguyên liệu yêu cầu.
+    Trước đây vòng lặp trừ tồn kho dùng name_matches (có thể bị src.engine override) và
+    lấy phần tử đầu tiên khớp, khiến nhiều tình huống không trừ được món nào."""
+    today_d = date.today()
+    best, best_score = None, 0
+    for inv_item in st.session_state.inventory:
+        exp_date = inv_item.get("expiry_date")
+        if isinstance(exp_date, datetime):
+            exp_date = exp_date.date()
+        if isinstance(exp_date, date) and exp_date < today_d:
+            continue  # không dùng đồ quá hạn
+        try:
+            q = float(inv_item.get("quantity", 0.0))
+        except (TypeError, ValueError):
+            q = 0.0
+        if q <= 0:
+            continue
+        score = deduction_match_score(req_name, str(inv_item.get("name", "")))
+        if score > best_score:
+            best, best_score = inv_item, score
+    return best
+
+
+# =====================================================================
 # CỔNG KẾT NỐI ENGINE GỢI Ý MÓN ĂN
 # =====================================================================
-def generate_meal_recommendation(inventory: list, allergies: set, meal_goal: str, T: int = 3) -> dict:
-    _, _, recipes_db = load_json_data()
+@st.cache_data(ttl=60, show_spinner=False)
+def _cached_recipes() -> list:
+    try:
+        return list(load_json_data()[2])
+    except Exception:
+        return []
+
+
+def generate_meal_recommendation(inventory: list, meal_goal: str, T: int = 3) -> dict:
+    recipes_db = _cached_recipes()
+    if not recipes_db:
+        return {
+            "status": "NO_RECIPES",
+            "reason": "Chưa tải được công thức nào" + ("" if ENGINE_OK else " (src/engine.py chưa nối được)") + ".",
+            "suggestion": "Kiểm tra file data/recipes.json và module src/engine.py.",
+        }
 
     filtered_recipes = list(recipes_db)
     if "nhanh gọn" in meal_goal.lower():
-        fast = [r for r in filtered_recipes if int(r.get("prep_time", 30)) <= 20]
+        fast = [
+            r for r in filtered_recipes
+            if int(r.get("prep_time_min", r.get("prep_time", 30))) <= 20
+        ]
         if fast:
             filtered_recipes = fast
     elif "thanh đạm" in meal_goal.lower():
+        bad_tags = {"gout", "high_purine", "chien", "ran"}
         light = [
             r for r in filtered_recipes
-            if not any(tag in [normalize_name(t) for t in r.get("tags", [])] for tag in ("gout", "high_purine", "chien", "ran"))
+            if not bad_tags & {normalize_name(t) for t in list(r.get("risk_tags", [])) + list(r.get("tags", []))}
         ]
         if light:
             filtered_recipes = light
@@ -594,23 +728,75 @@ def generate_meal_recommendation(inventory: list, allergies: set, meal_goal: str
 
     res = plan_meals(eng_items, eng_members, filtered_recipes, T=T)
 
-    if res.get("status") == "SAFE_REFUSAL":
+    if res.get("status") != "OK":
         return res
+
+    def _find_matched_recipe(dish_name) -> dict:
+        """FIX 2: tra công thức theo tên đã chuẩn hóa thay vì so chuỗi tuyệt đối.
+        Trước đây khi dish_name của engine lệch nhẹ (hoa/thường, dấu, khoảng trắng)
+        so với data/recipes.json thì matched rỗng -> danh sách nguyên liệu rỗng
+        -> nút 'Nấu món này ngay' không trừ được món nào và không ghi nhận thống kê."""
+        key_norm = _local_normalize(dish_name)
+        key_fold = _fold(dish_name)
+        if not key_norm:
+            return {}
+        for r in recipes_db:
+            if key_fold and _fold(r.get("name", "")) == key_fold:
+                return r
+        for r in recipes_db:
+            if _local_normalize(r.get("name", "")) == key_norm:
+                return r
+        for r in recipes_db:
+            rn = _local_normalize(r.get("name", ""))
+            if rn and (key_norm in rn or rn in key_norm):
+                return r
+        return {}
+
+    def _parse_ings(req_list) -> list:
+        ings = []
+        for req in req_list or []:
+            if isinstance(req, dict):
+                nm = str(req.get("name", "")).strip()
+                if not nm:
+                    continue
+                try:
+                    qty = float(req.get("amount", req.get("qty", req.get("quantity", 1.0))))
+                except (TypeError, ValueError):
+                    qty = 1.0
+                ings.append({
+                    "name": nm,
+                    "use_qty": qty,
+                    "unit": str(req.get("unit", "phần")).strip() or "phần",
+                })
+            elif isinstance(req, str) and req.strip():
+                ings.append({"name": req.strip(), "use_qty": 1.0, "unit": "phần"})
+        return ings
 
     ui_recipes = []
     for meal in res.get("schedule", []):
-        matched = next((r for r in recipes_db if r.get("name") == meal.get("dish_name")), {})
+        matched = _find_matched_recipe(meal.get("dish_name", ""))
 
-        ings = []
-        for req in matched.get("req", []):
-            if isinstance(req, dict):
-                ings.append({
-                    "name": str(req.get("name", "")),
-                    "use_qty": float(req.get("amount", 1.0)),
-                    "unit": str(req.get("unit", "phần")),
-                })
-            elif isinstance(req, str):
-                ings.append({"name": req, "use_qty": 1.0, "unit": "phần"})
+        # FIX 2b: đọc nguyên liệu từ nhiều tên key phổ biến của recipes.json
+        ings = _parse_ings(
+            matched.get("req")
+            or matched.get("ingredients")
+            or matched.get("nguyen_lieu")
+            or []
+        )
+        if not ings:
+            # FIX 2c: dự phòng từ chính dữ liệu bữa ăn mà engine trả về
+            ings = _parse_ings(
+                meal.get("ingredients") or meal.get("used_ingredients") or meal.get("req") or []
+            )
+        if not ings:
+            # FIX 2d: dự phòng cuối - dùng danh sách nguyên liệu được "giải cứu" của bữa ăn
+            rescued_raw = meal.get("rescued_ingredients", [])
+            rescued_names = rescued_raw if isinstance(rescued_raw, list) else [str(rescued_raw)]
+            ings = [
+                {"name": str(n).strip(), "use_qty": 1.0, "unit": "phần"}
+                for n in rescued_names
+                if str(n).strip() and _fold(n) != "không có sẵn"
+            ]
 
         rescued_list = meal.get("rescued_ingredients", [])
         rescued_str = ", ".join(rescued_list) if isinstance(rescued_list, list) and rescued_list else "Không có sẵn"
@@ -631,7 +817,7 @@ def generate_meal_recommendation(inventory: list, allergies: set, meal_goal: str
         ui_recipes.append({
             "title": f"Bữa {meal.get('meal_index', 1)}: {meal.get('dish_name', 'Món ăn')}",
             "raw_dish_name": meal.get("dish_name", "Món ăn"),
-            "prep_time": f"{meal.get('prep_time_min', matched.get('prep_time', 20))} phút",
+            "prep_time": f"{meal.get('prep_time_min', 20)} phút",
             "priority_note": f"Điểm Engine: {meal.get('score', 0)} · Giải cứu: {rescued_str}",
             "ingredients": ings,
             "steps": steps_text,
@@ -644,6 +830,24 @@ def generate_meal_recommendation(inventory: list, allergies: set, meal_goal: str
         "recipes": ui_recipes,
         "expiry_alerts": res.get("expiry_alerts", []),
     }
+
+
+def format_router_schedule(data: dict) -> str:
+    """Hiển thị lịch bữa ăn do router/engine trả về (hỗ trợ cả 'order'/'cooking_time' lẫn 'meal_index'/'prep_time_min')."""
+    lines = ["🎯 **GỢI Ý THỰC ĐƠN:**"]
+    for m in data.get("schedule", []):
+        idx = m.get("order", m.get("meal_index", ""))
+        t = m.get("cooking_time") or (f"{m['prep_time_min']} phút" if m.get("prep_time_min") else "")
+        rescued = m.get("rescued_ingredients", "")
+        if isinstance(rescued, list):
+            rescued = ", ".join(rescued)
+        line = f"• 🍲 **Bữa {idx}: {m.get('dish_name', 'Món ăn')}**" + (f" ({t})" if t else "")
+        if rescued:
+            line += f"\n  ♻️ Giải cứu: {rescued}"
+        if m.get("safety"):
+            line += f"\n  🛡️ {m['safety']}"
+        lines.append(line)
+    return "\n".join(lines)
 
 
 # =====================================================================
@@ -674,7 +878,7 @@ def get_cooking_instructions(recipe: dict) -> dict:
 
 
 # =====================================================================
-# KHỞI TẠO SESSION STATE & HÀNG ĐỢI TOAST (ĐIỂM 2 & 4)
+# SESSION STATE & HÀNG ĐỢI TOAST
 # =====================================================================
 if "user_profile" not in st.session_state:
     st.session_state.user_profile = {
@@ -690,22 +894,28 @@ if "user_profile" not in st.session_state:
     }
 
 if "inventory" not in st.session_state:
-    today = date.today()
+    _today = date.today()
+    # Dữ liệu demo khớp Slide 8: cà chua (2 ngày), hành lá (1 ngày), đậu phụ (3 ngày), trứng (5 ngày)
     st.session_state.inventory = [
         {
-            "name": "Sữa tươi", "quantity": 2.0, "unit": "hộp",
-            "expiry_date": today + timedelta(days=2), "category": "Sữa & chế phẩm",
-            "opened": True, "correct_compartment": False, "near_ethylene": False,
-        },
-        {
-            "name": "Thịt gà", "quantity": 500.0, "unit": "gram",
-            "expiry_date": today + timedelta(days=3), "category": "Thịt",
+            "name": "Cà chua", "quantity": 4.0, "unit": "quả",
+            "expiry_date": _today + timedelta(days=2), "category": "Rau củ",
             "opened": False, "correct_compartment": True, "near_ethylene": False,
         },
         {
-            "name": "Cà rốt", "quantity": 5.0, "unit": "củ",
-            "expiry_date": today + timedelta(days=6), "category": "Rau củ",
-            "opened": False, "correct_compartment": True, "near_ethylene": True,
+            "name": "Hành lá", "quantity": 1.0, "unit": "bó",
+            "expiry_date": _today + timedelta(days=1), "category": "Rau củ",
+            "opened": False, "correct_compartment": True, "near_ethylene": False,
+        },
+        {
+            "name": "Đậu phụ", "quantity": 3.0, "unit": "bìa",
+            "expiry_date": _today + timedelta(days=3), "category": "Đồ khô",
+            "opened": False, "correct_compartment": True, "near_ethylene": False,
+        },
+        {
+            "name": "Trứng", "quantity": 6.0, "unit": "quả",
+            "expiry_date": _today + timedelta(days=5), "category": "Trứng",
+            "opened": False, "correct_compartment": True, "near_ethylene": False,
         },
     ]
 
@@ -719,19 +929,18 @@ if "cooking_detail" not in st.session_state:
     st.session_state.cooking_detail = None
 
 if "cook_session_id" not in st.session_state:
-    # Điểm 4: Bộ đếm số lần nấu để làm mới key của checkbox hướng dẫn nấu
     st.session_state.cook_session_id = 0
 
 if "chat_history" not in st.session_state:
     st.session_state.chat_history = []
 
 if "pending_toasts" not in st.session_state:
-    # Điểm 2: Lưu thông báo trước khi st.rerun() và hiển thị ở đầu lần chạy kế tiếp
     st.session_state.pending_toasts = []
 
 
 def queue_toast(msg: str, icon: str = "✅", action_type: str | None = None, target_name: str = "", members=None):
-    """Điểm 2: Đưa thông báo vào session_state để không bị mất khi gọi st.rerun()."""
+    """Đưa thông báo vào session_state để không bị mất khi gọi st.rerun().
+    action_type="add" sẽ kích hoạt thêm kiểm tra dị ứng (notify.py)."""
     st.session_state.pending_toasts.append({
         "msg": msg,
         "icon": icon,
@@ -753,8 +962,12 @@ if st.session_state.pending_toasts:
     st.session_state.pending_toasts.clear()
 
 
+def item_effective_days(item) -> float:
+    return effective_expiry(to_engine_item(item), t_curr=0.0)
+
+
 def expiry_status(item):
-    days = effective_expiry(to_engine_item(item), t_curr=0.0)
+    days = item_effective_days(item)
     w = urgency(days)
     if days <= 1.0:
         status = "🔴 Khẩn cấp"
@@ -779,10 +992,8 @@ def allergy_warnings():
     allergies = all_allergies() - {"Khác"}
     found = []
     for item in st.session_state.inventory:
-        name = normalize_name(item["name"])
         for a in sorted(allergies):
-            a_norm = normalize_name(a)
-            hit = a_norm in name
+            hit = matches_allergen(item["name"], a)
             if a in ("Hải sản", "Cá") and item.get("category") == "Cá & hải sản":
                 hit = True
             if hit:
@@ -811,10 +1022,12 @@ c1.metric("🥗 Thực phẩm trong tủ", f"{len(items)} món")
 c2.metric("🔴 Cần xử lý khẩn cấp", f"{urgent} món")
 c3.metric("🟡 Cần dùng sớm", f"{soon} món")
 
-# Banner cảnh báo hết hạn (từ src/notify.py)
-render_expiry_banners(st.session_state.inventory)
+# Banner cảnh báo hết hạn (dùng hạn thực tế để khớp với bảng)
+try:
+    render_expiry_banners(st.session_state.inventory, eff_fn=item_effective_days)
+except TypeError:  # notify.py bản gốc chưa có tham số eff_fn
+    render_expiry_banners(st.session_state.inventory)
 
-# Điểm 1: Cảnh báo rõ trên Sidebar nếu đang chạy bằng engine/module dự phòng
 if not ENGINE_OK:
     st.sidebar.warning("⚠️ Đang dùng engine dự phòng (`src/engine.py` chưa nối được).")
 if _IMPORT_ERRORS:
@@ -835,53 +1048,48 @@ if send_chat and chat_input.strip():
     st.session_state.chat_history.append({"role": "user", "text": user_q})
     members_now = build_universal_members()
 
-    if ChefGuardRouter is not None:
-        router = ChefGuardRouter()
-        routed = router.route(user_text=user_q)
-        route_type = routed.get("route")
-        route_msg = routed.get("message", "")
-
-        if route_type == "ROUTE_RECOMMEND":
+    if ChefGuardNLRouter is not None:
+        router = ChefGuardNLRouter()
+        resp = router.route_and_respond(
+            query=user_q,
+            inventory=st.session_state.inventory,
+            members=members_now,
+        )
+        rtype = resp.get("type", "TEXT")
+        if rtype == "ADD_ITEM" and resp.get("item"):
+            new_item = normalize_router_item(resp["item"])
+            st.session_state.inventory.append(new_item)
+            queue_toast(
+                f"Đã thêm {new_item['name']} ({new_item['quantity']:g} {new_item['unit']}) vào tủ lạnh!",
+                "🥬", "add", new_item["name"], members_now,
+            )
+            st.session_state.chat_history.append({"role": "assistant", "text": resp.get("reply", "Đã thêm vào tủ lạnh.")})
+        elif rtype in ("RECOMMEND", "RECOMMENDATION"):
+            # Ưu tiên kết quả engine thật (có kiểm tra dị ứng); nếu chưa có dữ liệu công thức
+            # thì hiển thị kết quả router trả về (kịch bản demo Slide 8).
             rec_data = generate_meal_recommendation(
                 inventory=st.session_state.inventory,
-                allergies=all_allergies(),
                 meal_goal="Ưu tiên giải cứu đồ sắp hết hạn",
                 T=3,
             )
-            st.session_state.last_recommendation = rec_data
+            router_data = resp.get("data") if isinstance(resp.get("data"), dict) else None
             if rec_data.get("status") == "SAFE_REFUSAL":
-                msg_txt = (
-                    f"{route_msg}\n\n"
-                    f"🛡️ **CHẶN AN TOÀN:** {rec_data.get('reason', '')}\n"
-                    f"💡 {rec_data.get('suggestion', '')}"
-                )
+                st.session_state.last_recommendation = rec_data
+                msg_txt = f"🛡️ **CHẶN AN TOÀN:** {rec_data.get('reason', '')}"
+            elif rec_data.get("status") == "OK" and rec_data.get("recipes"):
+                st.session_state.last_recommendation = rec_data
+                lines = ["🎯 **GỢI Ý THỰC ĐƠN:**"] + [f"• 🍲 **{r['title']}** ({r['prep_time']})" for r in rec_data["recipes"]]
+                msg_txt = "\n".join(lines)
+            elif router_data and router_data.get("schedule"):
+                msg_txt = format_router_schedule(router_data)
             else:
-                recipes = rec_data.get("recipes", [])
-                if not recipes:
-                    msg_txt = f"{route_msg}\n\nChưa tìm thấy món phù hợp với nguyên liệu hiện có."
-                else:
-                    lines = [f"{route_msg}\n\n🎯 **GỢI Ý THỰC ĐƠN:**"]
-                    for r in recipes:
-                        lines.append(f"• 🍲 **{r['title']}** ({r['prep_time']}) — {r['priority_note']}")
-                    msg_txt = "\n".join(lines)
+                st.session_state.last_recommendation = rec_data
+                msg_txt = f"⚠️ {rec_data.get('reason', 'Chưa tìm thấy món phù hợp.')}"
             st.session_state.chat_history.append({"role": "assistant", "text": msg_txt})
-
-        elif route_type == "ROUTE_CLARIFICATION":
-            st.session_state.chat_history.append({
-                "role": "assistant",
-                "text": f"🤔 **Cần làm rõ (R5):** {route_msg}"
-            })
-
         else:
-            st.session_state.chat_history.append({
-                "role": "assistant",
-                "text": route_msg or "Đã xử lý yêu cầu."
-            })
+            st.session_state.chat_history.append({"role": "assistant", "text": resp.get("reply", "Đã xử lý.")})
     else:
-        st.session_state.chat_history.append({
-            "role": "assistant",
-            "text": "Module router chưa được tải. Hãy dùng các tab chính để thao tác."
-        })
+        st.session_state.chat_history.append({"role": "assistant", "text": "Module router chưa sẵn sàng."})
     st.rerun()
 
 st.sidebar.markdown("---")
@@ -977,7 +1185,7 @@ with profile_tab:
                     "is_chay": is_chay,
                     "saved": True
                 })
-                queue_toast(f"Đã lưu hồ sơ của {name.strip()}!", "✅", "update", f"hồ sơ của {name.strip()}")
+                queue_toast(f"Đã lưu hồ sơ của {name.strip()}!", "✅")
                 st.rerun()
 
         if profile["name"]:
@@ -1048,7 +1256,7 @@ with profile_tab:
                         "health_risks": [HEALTH_RISK_OPTIONS[x] for x in m_risks],
                         "is_chay": m_chay,
                     })
-                    queue_toast(f"Đã thêm thành viên {m_name.strip()}!", "👨‍👩‍👧‍👦", "update", f"thành viên {m_name.strip()}")
+                    queue_toast(f"Đã thêm thành viên {m_name.strip()}!", "👨‍👩‍👧‍👦")
                     st.rerun()
 
         if not profile["members"]:
@@ -1196,7 +1404,7 @@ with fridge_tab:
             days, w_score, status = expiry_status(item)
             if days < 0:
                 remaining = f"Quá hạn {abs(days):.1f} ngày"
-            elif days == 0:
+            elif days < 0.05:
                 remaining = "Hết hạn hôm nay"
             else:
                 remaining = f"{days:.1f} ngày (w={w_score:.2f})"
@@ -1237,7 +1445,7 @@ with fridge_tab:
         with b_del:
             if st.button("🗑️ Xóa khỏi tủ (nhập nhầm)", use_container_width=True):
                 removed = st.session_state.inventory.pop(choices[chosen])
-                queue_toast(f"Đã xóa {removed['name']} khỏi tủ.", "🗑️", "delete", removed["name"])
+                queue_toast(f"Đã xóa {removed['name']} khỏi tủ.", "🗑️")
                 st.rerun()
         with b_waste:
             if st.button("⚠️ Đánh dấu bỏ hỏng (hết hạn)", use_container_width=True):
@@ -1253,21 +1461,42 @@ with fridge_tab:
 
 
 # =====================================================================
-# TAB 3: GỢI Ý NẤU ĂN (ĐÃ XỬ LÝ ĐIỂM 3 & 4)
+# TAB 3: GỢI Ý NẤU ĂN
 # =====================================================================
 with cook_tab:
     st.subheader("Gợi ý nấu ăn thông minh")
     st.caption("Hệ thống ưu tiên giải cứu thực phẩm sắp hết hạn và tự động loại trừ các thành phần gây dị ứng.")
+
+    if not ENGINE_OK:
+        st.warning("⚠️ Engine thật chưa nối được nên chưa thể gợi ý món. Xem chi tiết ở thanh bên.")
 
     cooking = st.session_state.cooking_detail
     if cooking is not None:
         data = cooking["data"]
         cook_id = cooking.get("session_id", 0)
         used_n = cooking.get("used_count", 0)
+        used_details = cooking.get("used_details", [])
         if used_n > 0:
             st.success(f"🎉 Đã ghi nhận bữa nấu! Đã trừ {used_n} nguyên liệu khỏi tủ và cập nhật sang tab Thống kê.")
+            # FIX 3: hiển thị chi tiết từng nguyên liệu đã trừ để người dùng kiểm chứng
+            if used_details:
+                st.markdown("**Nguyên liệu đã trừ khỏi tủ lạnh:**")
+                for d in used_details:
+                    st.markdown(
+                        f"- {d['name']}: −{d['deducted']:g} {d['unit']}"
+                        f" → còn lại {d['remaining']:g} {d['unit']}"
+                    )
         else:
             st.info("ℹ️ Món ăn này không dùng nguyên liệu nào đang có sẵn trong tủ lạnh (0 món được trừ).")
+            # FIX 3b: nếu trừ 0 món, cho biết công thức cần gì để người dùng đối chiếu
+            if data.get("status") == "OK" and data.get("ingredients"):
+                needed_txt = ", ".join(
+                    f"{x['name']} ({x['use_qty']:g} {x['unit']})" for x in data["ingredients"]
+                )
+                st.caption(
+                    f"🧺 Công thức cần: {needed_txt}. "
+                    "Hãy so sánh với tên thực phẩm trong tab 'Tủ lạnh thông minh' để hệ thống nhận diện được."
+                )
         st.subheader(f"👩‍🍳 {cooking['title']}")
         if data.get("status") != "OK":
             st.error(data.get("reason", "Không lấy được hướng dẫn nấu cho món này."))
@@ -1279,7 +1508,6 @@ with cook_tab:
             st.markdown("**📋 Các bước thực hiện**")
             for i, step in enumerate(data.get("steps", []), start=1):
                 timer = f" · ⏲️ {step['timer_min']} phút" if step.get("timer_min") else ""
-                # Điểm 4: Gắn cook_id vào key để nấu lại cùng món không bị dính tick cũ
                 st.checkbox(f"Bước {i}: {step['title']}{timer}", key=f"step_{cook_id}_{i}_{cooking['title']}")
                 st.markdown(f"<div style='margin:-0.4rem 0 0.8rem 1.8rem;'>{escape(str(step['detail']))}</div>", unsafe_allow_html=True)
             for tip in data.get("tips", []):
@@ -1301,13 +1529,11 @@ with cook_tab:
             run_suggest = st.button("✨ Tạo gợi ý món ăn", type="primary", use_container_width=True)
 
         if run_suggest:
-            result = generate_meal_recommendation(
+            st.session_state.last_recommendation = generate_meal_recommendation(
                 inventory=st.session_state.inventory,
-                allergies=all_allergies(),
                 meal_goal=meal_goal,
                 T=int(num_meals_T),
             )
-            st.session_state.last_recommendation = result
 
         rec = st.session_state.last_recommendation
         if rec is None:
@@ -1316,8 +1542,8 @@ with cook_tab:
                 "Sẵn sàng gợi ý thực đơn từ tủ lạnh của bạn",
                 "Nhấn nút 'Tạo gợi ý món ăn' màu xanh phía trên để hệ thống phân tích nguyên liệu và kiểm tra an toàn dị ứng."
             )
-        elif rec.get("status") == "SAFE_REFUSAL":
-            render_safe_refusal(rec)
+        elif rec.get("status") != "OK":
+            render_recommendation_problem(rec)
         else:
             for alert_msg in rec.get("expiry_alerts", []):
                 st.warning(alert_msg)
@@ -1345,31 +1571,48 @@ with cook_tab:
 
                     if st.button(f"✅ Nấu món này ngay ({r['title']})", key=f"cook_btn_{idx}", type="primary"):
                         used_items_count = 0
+                        used_details = []
                         for req_ing in r["ingredients"]:
-                            req_norm = normalize_name(req_ing["name"])
-                            if not req_norm:
+                            req_name = str(req_ing.get("name", "")).strip()
+                            if not _local_normalize(req_name):
                                 continue
-                            for inv_item in st.session_state.inventory:
-                                inv_norm = normalize_name(inv_item["name"])
-                                if (req_norm in inv_norm or inv_norm in req_norm) and inv_item["quantity"] > 0:
-                                    deduct_inventory_quantity(inv_item, float(req_ing["use_qty"]), str(req_ing["unit"]))
-                                    used_items_count += 1
-                                    break
-                        st.session_state.inventory = [x for x in st.session_state.inventory if x["quantity"] > 0]
+                            # FIX 4: tự so khớp (không phụ thuộc name_matches của engine)
+                            # và chọn món tồn kho khớp TỐT NHẤT rồi mới trừ
+                            inv_item = find_inventory_for_requirement(req_name)
+                            if inv_item is None:
+                                continue
+                            before_q = float(inv_item.get("quantity", 0.0))
+                            deduct_inventory_quantity(
+                                inv_item,
+                                float(req_ing.get("use_qty", 1.0)),
+                                str(req_ing.get("unit", "phần")),
+                            )
+                            after_q = float(inv_item.get("quantity", 0.0))
+                            used_items_count += 1
+                            used_details.append({
+                                "name": str(inv_item.get("name", "?")),
+                                "deducted": round(before_q - after_q, 2),
+                                "unit": str(inv_item.get("unit", "")),
+                                "remaining": round(after_q, 2),
+                            })
+                        # FIX 4b: lọc tồn kho an toàn hơn (không KeyError khi thiếu quantity)
+                        st.session_state.inventory = [
+                            x for x in st.session_state.inventory
+                            if float(x.get("quantity", 0.0)) > 0
+                        ]
 
-                        # Điểm 3: Ghi nhận đúng số nguyên liệu thực tế đã trừ (không ép max(1, ...))
                         st.session_state.meal_history.append({
                             "date": date.today(),
                             "meal_name": r["title"],
                             "used_count": used_items_count,
                             "wasted_count": 0
                         })
-                        # Điểm 4: Tăng bộ đếm phiên nấu
                         st.session_state.cook_session_id += 1
                         st.session_state.cooking_detail = {
                             "title": r["title"],
                             "session_id": st.session_state.cook_session_id,
                             "used_count": used_items_count,
+                            "used_details": used_details,
                             "data": get_cooking_instructions(r),
                         }
                         st.session_state.last_recommendation = None
@@ -1403,23 +1646,25 @@ with stats_tab:
         m3.metric("🌿 Tỷ lệ tiết kiệm", f"{save_rate:.0f}%")
 
         st.markdown("#### Biểu đồ số món đã dùng & bỏ hỏng trong tuần (T2 – CN)")
-        today = date.today()
-        monday = today - timedelta(days=today.weekday())
+        today_s = date.today()
+        monday = today_s - timedelta(days=today_s.weekday())
         week_dates = [monday + timedelta(days=i) for i in range(7)]
 
         chart_rows = []
         for idx_d, d in enumerate(week_dates):
             label = f"{DAYS_VN[idx_d]} ({d.strftime('%d/%m')})"
-            used_day = sum(h["used_count"] for h in history if h["date"] == d)
-            wasted_day = sum(h["wasted_count"] for h in history if h["date"] == d)
             chart_rows.append({
                 "Ngày trong tuần": label,
-                "Món đã dùng": used_day,
-                "Món bỏ hỏng": wasted_day
+                "Món đã dùng": sum(h["used_count"] for h in history if h["date"] == d),
+                "Món bỏ hỏng": sum(h["wasted_count"] for h in history if h["date"] == d),
             })
 
         chart_df = pd.DataFrame(chart_rows).set_index("Ngày trong tuần")
-        st.bar_chart(chart_df, color=["#28745a", "#dc2626"], height=340)
+        try:
+            st.bar_chart(chart_df, color=["#28745a", "#dc2626"], height=340)
+        except TypeError:
+            # FIX 5: bản Streamlit cũ không nhận list màu cho nhiều chuỗi dữ liệu
+            st.bar_chart(chart_df, height=340)
 
         st.markdown("#### Nhật ký hoạt động gần đây")
         log_df = pd.DataFrame([
