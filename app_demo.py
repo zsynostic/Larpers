@@ -1,59 +1,61 @@
+import os
+import sys
+import unicodedata
 from datetime import date, timedelta
 from html import escape
 import pandas as pd
 import streamlit as st
 import streamlit.components.v1 as components
 
+ROOT_DIR = os.path.dirname(os.path.abspath(__file__))
+if ROOT_DIR not in sys.path:
+    sys.path.insert(0, ROOT_DIR)
+
 # =====================================================================
-# ĐIỂM 1: IMPORT CÓ CỜ KIỂM TRA (HIỆN CẢNH BÁO RÕ NẾU CHẠY FALLBACK)
+# ĐIỂM 1: IMPORT CÓ CỜ KIỂM TRA (IMPORT TỪNG HÀM ĐỘC LẬP)
 # =====================================================================
 _IMPORT_ERRORS = []
 
-try:
-    from src.engine import (
-        effective_expiry,
-        urgency,
-        plan_meals,
-        load_json_data,
-        normalize_name,
+def normalize_name(text: str) -> str:
+    text = str(text).strip().lower().replace("đ", "d")
+    return "".join(
+        c for c in unicodedata.normalize("NFD", text)
+        if unicodedata.category(c) != "Mn"
     )
+
+def effective_expiry(item: dict, t_curr: float = 0.0) -> float:
+    d_rem = float(item.get("d_exp", 3.0)) - t_curr
+    usda = {"sua": 7.0, "thit": 2.0, "rau": 3.0, "trung": 5.0}
+    cat = normalize_name(item.get("category", "rau"))
+    t_open = usda.get(cat, 3.0) if item.get("opened") else d_rem
+    k_temp = 1.0 if item.get("correct_compartment", True) else 0.2
+    k_eth = 0.5 if item.get("near_ethylene", False) else 1.0
+    return min(d_rem, t_open * k_temp * k_eth)
+
+def urgency(days: float) -> float:
+    return round(1.0 / (max(0.0, float(days)) + 0.1), 2)
+
+def load_json_data():
+    return [], [], []
+
+def plan_meals(items, members, recipes, T=3):
+    if not items:
+        return {
+            "status": "SAFE_REFUSAL",
+            "reason": "Tủ lạnh hiện đang trống.",
+            "suggestion": "Hãy thêm nguyên liệu vào tủ lạnh trước khi gợi ý.",
+        }
+    return {"status": "OK", "schedule": [], "expiry_alerts": []}
+
+try:
+    import src.engine as _eng
     ENGINE_OK = True
+    for _fn_name in ("effective_expiry", "urgency", "plan_meals", "load_json_data", "normalize_name"):
+        if hasattr(_eng, _fn_name):
+            globals()[_fn_name] = getattr(_eng, _fn_name)
 except Exception as e:
     ENGINE_OK = False
     _IMPORT_ERRORS.append(f"src.engine ({e})")
-    import unicodedata
-
-    def normalize_name(text: str) -> str:
-        text = str(text).strip().lower().replace("đ", "d")
-        return "".join(
-            c for c in unicodedata.normalize("NFD", text)
-            if unicodedata.category(c) != "Mn"
-        )
-
-    def effective_expiry(item: dict, t_curr: float = 0.0) -> float:
-        d_rem = float(item.get("d_exp", 3.0)) - t_curr
-        usda = {"sua": 7.0, "thit": 2.0, "rau": 3.0, "trung": 5.0}
-        cat = normalize_name(item.get("category", "rau"))
-        t_open = usda.get(cat, 3.0) if item.get("opened") else d_rem
-        k_temp = 1.0 if item.get("correct_compartment", True) else 0.2
-        k_eth = 0.5 if item.get("near_ethylene", False) else 1.0
-        return min(d_rem, t_open * k_temp * k_eth)
-
-    def urgency(days: float) -> float:
-        return round(1.0 / (max(0.0, float(days)) + 0.1), 2)
-
-    def load_json_data():
-        return [], [], []
-
-    def plan_meals(items, members, recipes, T=3):
-        if not items:
-            return {
-                "status": "SAFE_REFUSAL",
-                "reason": "Tủ lạnh hiện đang trống.",
-                "suggestion": "Hãy thêm nguyên liệu vào tủ lạnh trước khi gợi ý.",
-            }
-        return {"status": "OK", "schedule": [], "expiry_alerts": []}
-
 try:
     from src.notify import render_expiry_banners, notify_action
     NOTIFY_OK = True
