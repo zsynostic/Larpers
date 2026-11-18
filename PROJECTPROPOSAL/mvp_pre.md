@@ -1,0 +1,17 @@
+## 5. Testing
+
+### 5.1 Testing Strategy & Scope
+* **Approach:** Executed 6 phases of black-box functional testing and boundary validation on **ChefGuard v1.0.0**, verifying end-to-end compliance with the formal specifications in `report.md` (compartment coefficients $k_{\text{temp}}$, inventory CRUD, filtering, recipe ranking, and input validation).
+* **Detailed QA Log:** Full test cases, reproduction steps, and severity classifications are documented in `tests/qa_test_report.md`.
+
+### 5.2 Test Execution Summary
+| Metric | Count | Details |
+| :--- | :---: | :--- |
+| **Total Test Cases Executed** | **17** | Covered 6 core functional testing phases |
+| **Test Pass** | **8** | Core happy paths (initial data loading, valid item creation, basic recipe matching, and valid filter execution) passed |
+| **Defects Logged (GitHub Issues)** | **9** | Tracked under Issues **`#13` – `#24`** on repository `zsynostic/Larpers` |
+
+### 5.3 Critical Defects & Action Plan
+* **Storage Compartment Data Inconsistency:** The *Add Item* form captures storage compartments ($C_k$) via multi-select checkboxes, whereas the *Edit Item* form uses a single-select dropdown—causing state mismatch and inaccurate decay coefficient ($k_{\text{temp}}$)calculation upon editing.
+* **Missing Input & Boundary Guards:** The UI allows zero/negative item quantities ($q_k \le 0$), unvalidated past expiration dates, and retains stale filter states when switching views.
+* **Resolution Plan:** Developers will patch Issues `#13`–`#24` on `dev` followed by full regression testing prior to the Week 10 final presentation.
