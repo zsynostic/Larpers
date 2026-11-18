@@ -12,6 +12,6 @@
 | **Defects Logged (GitHub Issues)** | **9** | Tracked under Issues **`#13` – `#24`** on repository `zsynostic/Larpers` |
 
 ### 5.3 Critical Defects & Action Plan
-* **Storage Compartment Data Inconsistency:** The *Add Item* form captures storage compartments ($C_k$) via multi-select checkboxes, whereas the *Edit Item* form uses a single-select dropdown—causing state mismatch and inaccurate decay coefficient ($k_{\text{temp}}$)calculation upon editing.
-* **Missing Input & Boundary Guards:** The UI allows zero/negative item quantities ($q_k \le 0$), unvalidated past expiration dates, and retains stale filter states when switching views.
-* **Resolution Plan:** Developers will patch Issues `#13`–`#24` on `dev` followed by full regression testing prior to the Week 10 final presentation.
+* **Life-Safety Allergen Filter Bypass (Critical — Issue `#20`):** The safety pruning filter (`R_feasible`) failed to block recipes containing *"Trứng gà"* (chicken eggs) when the household profile declared an allergy to *"Trứng"* (eggs) due to substring/synonym matching gaps—posing a critical health safety risk.
+* **Storage Compartment Data Inconsistency (High — Issue `#13`):** The *Add Item* form captures storage compartments ($C_k$) via multi-select checkboxes, whereas the *Edit Item* form uses a single-select dropdown, causing state mismatch and inaccurate decay coefficient ($k_{\text{temp}}$) calculation upon editing.
+* **Resolution Plan:** Developers will prioritize patching Critical Issue `#20` and the remaining logged Issues (`#13`–`#24`) on `dev`, followed by full regression testing prior to the Week 10 final presentation.
