@@ -1,6 +1,20 @@
 # ChefGuard MVP Pre-Presentation Documentation
 
-Team Larpers (repo: `zsynostic/Larpers`). This document is the updated pre-presentation submission for the Week 08 MVP demo. It covers: (1) Project Analysis, (2) Feature Specification, (3) System Design, (4) MVP Feature Selection (MoSCoW), (5) Testing. The live MVP runs at `https://chefguard.duckdns.org`.
+**Team:** Larpers
+
+**Repository:** `zsynostic/Larpers` (branch `dev`)
+
+**Live MVP:** https://chefguard.duckdns.org
+
+**Purpose:** Updated project documentation for the Week 08 MVP demo (Pre-Presentation submission).
+
+**Contents:**
+
+1. Project Analysis (Computational Thinking)
+2. Feature Specification
+3. System Design
+4. MVP Feature Selection (MoSCoW)
+5. Testing
 
 ## 1. Project Analysis (Problem Analysis Through Computational Thinking)
 
@@ -19,7 +33,7 @@ Meal planning and refrigerator inventory management among young households, coll
 This problem cannot be solved using conventional algorithms without rigorous formal redefinition, due to three structural barriers:
 
 *   **Competing Goals:** Users simultaneously pursue three conflicting objectives: (1) Rescuing near-expiration items to eliminate food waste, (2) Minimizing out-of-pocket grocery spending, and (3) Cooking appetizing, convenient meals tailored to daily cravings. These objectives frequently conflict and negate one another.
-*   **Incomplete & Noisy Information:** Ingredients purchased from traditional wet markets lack printed expiry dates (D_i^exp = ∅); opened packaging drastically accelerates microbial decay; and current inventory quantities are stored only vaguely in user memory.
+*   **Incomplete & Noisy Information:** Ingredients purchased from traditional wet markets lack printed expiry dates ($D_i^{\text{exp}} = \varnothing$); opened packaging drastically accelerates microbial decay; and current inventory quantities are stored only vaguely in user memory.
 *   **No Single Best Answer:** The "optimal" meal continuously shifts in real time: it depends dynamically on current fridge stock, remaining daily budget, and which specific family members are attending the meal.
 
 ---
@@ -28,72 +42,101 @@ This problem cannot be solved using conventional algorithms without rigorous for
 
 To transform this ambiguous problem into a deterministic computational system, ChefGuard formalizes the entire pipeline under a mathematical contract: **GIVEN → FIND → CONSTRAINTS → OUTPUT**:
 
-### A. GIVEN (Input Data Space):
+### A. GIVEN (Input Data Space)
 
-*   **Current Food Inventory (Inventory):**
-    I = {i₁, i₂, ..., i_N}
-    Where each ingredient i_k is modeled as a 5-tuple attribute set:
-    Tuple(i_k) = ⟨id_k, q_k, D_k^exp, C_k, O_k⟩
-      - id_k   : Standardized ingredient identifier (e.g., "beef", "tomato")
-      - q_k    : Remaining quantity / mass (grams, ml, units)
-      - D_k^exp: Printed expiration date on packaging (Expiry Date)
-      - C_k    : Food category (Category: Vegetables, Meat, Seafood, Dairy, Dry Goods...)
-      - O_k    : Packaging exposure status (Opened: True / False)
+**Current Food Inventory:**
 
-*   **Household User Profiles (Users):**
-    U = {u₁, u₂, ..., u_M}
-    The profile of each household member u is defined as:
-    Profile(u) = ⟨Allergens(u), Diet(u), HealthGoal(u)⟩
-      - Allergens(u) : Set of critical allergens (e.g., {Shrimp, Crab, Peanuts})
-      - Diet(u)      : Mandatory dietary restrictions (Vegetarian, KETO, Halal, Low-Fat...)
-      - HealthGoal(u): Health conditions / wellness targets (Diabetes, Gout, Hypertension...)
+$$I = \{i_1, i_2, \dots, i_N\}$$
 
-*   **Recipe Knowledge Base:**
-    R = {r₁, r₂, ..., r_K}
-    Each candidate recipe r consists of:
-    Recipe(r) = ⟨Req(r), Steps(r), PrepTime(r), Nutrition(r)⟩
-      - Req(r)      : Set of mandatory required ingredients for recipe r
-      - Steps(r)    : Step-by-step cooking instructions
-      - PrepTime(r) : Preparation and cooking time (minutes)
-      - Nutrition(r): Nutritional breakdown (Calories, Protein, Carbs, Fat, Sodium)
+Each ingredient $i_k$ is modeled as a 5-tuple:
 
-*   **Environmental & Spatio-Temporal Degradation Parameters:**
-    - Ethylene exposure flag `near_ethylene(i)` with coefficient $k_{\text{eth}} \in \{1.0, 0.5\}$ (proximity to ethylene-producing fruit halves effective shelf life)
-    - Storage compartment correctness flag with coefficient $k_{\text{temp}} \in \{1.0, 0.2\}$ and USDA post-opening baseline $T_{\text{opened}}(C_i)$ (milk 7, meat 2, vegetables 3, eggs 5 days)
+$$\text{Tuple}(i_k) = \langle id_k,\; q_k,\; D_k^{\text{exp}},\; C_k,\; O_k \rangle$$
 
----
+where:
 
-### B. FIND (Target Optimization Output):
+* $id_k$: standardized ingredient identifier (e.g., "beef", "tomato")
+* $q_k$: remaining quantity or mass (grams, ml, units)
+* $D_k^{\text{exp}}$: printed expiration date on packaging
+* $C_k$: food category (vegetables, meat, seafood, dairy, dry goods)
+* $O_k$: packaging exposure status (opened: true / false)
 
-*   **Optimal meal schedule across a planning horizon of T meals:**
-    M* = [r*(1), r*(2), ..., r*(T)]  where r*(t) ∈ R
+**Household User Profiles:**
 
-*   **Minimal supplemental grocery replenishment list:**
-    B* ⊆ ⋃_(t=1..T) (Req(r*(t)) \ I_t)
-    (The set of missing ingredients required by scheduled recipes that current inventory I_t cannot fulfill).
+$$U = \{u_1, u_2, \dots, u_M\}$$
 
----
+Each household member $u$ has the profile:
 
-### C. CONSTRAINTS (Safety & Operational Constraints):
+$$\text{Profile}(u) = \langle \text{Allergens}(u),\; \text{Diet}(u),\; \text{HealthGoal}(u) \rangle$$
 
-*   **Deontic Allergen Safety Guardrail (Hard Constraint - Strictly Mandatory):**
-    Allergens_family = ⋃_(u ∈ U) Allergens(u)
-    Constraint: Req(r) ∩ Allergens_family = ∅
-    *(The suggested recipe must strictly never contain any ingredient allergenic to any participating family member).*
+where:
 
-*   **Mandatory Dietary & Cultural Restrictions:**
-    ∀ u ∈ U: Req(r) ⊆ AllowedIngredients(Diet(u))
+* $\text{Allergens}(u)$: set of critical allergens (e.g., Shrimp, Crab, Peanuts)
+* $\text{Diet}(u)$: mandatory dietary restrictions (Vegetarian, KETO, Halal, Low-Fat)
+* $\text{HealthGoal}(u)$: health conditions or wellness targets (Diabetes, Gout, Hypertension)
 
-*   **Physical Freshness & Viability Constraint:**
-    Strictly prohibit ingredients with non-positive effective shelf-life: Δt_eff(i) ≤ 0.
+**Recipe Knowledge Base:**
+
+$$R = \{r_1, r_2, \dots, r_K\}$$
+
+Each candidate recipe $r$ consists of:
+
+$$\text{Recipe}(r) = \langle \text{Req}(r),\; \text{Steps}(r),\; \text{PrepTime}(r),\; \text{Nutrition}(r) \rangle$$
+
+where:
+
+* $\text{Req}(r)$: set of mandatory required ingredients for recipe $r$
+* $\text{Steps}(r)$: step-by-step cooking instructions
+* $\text{PrepTime}(r)$: preparation and cooking time (minutes)
+* $\text{Nutrition}(r)$: nutritional breakdown (calories, protein, carbs, fat, sodium)
+
+**Environmental & Spatio-Temporal Degradation Parameters:**
+
+* Ethylene exposure flag `near_ethylene(i)` with coefficient $k_{\text{eth}} \in \{1.0, 0.5\}$ (proximity to ethylene-producing fruit halves effective shelf life)
+* Storage compartment correctness flag with coefficient $k_{\text{temp}} \in \{1.0, 0.2\}$ and USDA post-opening baseline $T_{\text{opened}}(C_i)$ (milk 7, meat 2, vegetables 3, eggs 5 days)
 
 ---
 
-### D. OUTPUT (Explicit System Deliverables):
+### B. FIND (Target Optimization Output)
 
-*   **Chronological Cooking Schedule:** Explicit execution sequence (Cook First → Cook Later) determined by real-time effective shelf-life.
-*   **Minimalist Shopping List:** Recommends purchasing strictly the essential missing ingredients required to complete the multi-meal chain without surplus.
-*   **Status Reporting & Deterministic Safe Refusal (SAFE_REFUSAL):** When no recipe satisfies both allergen safety and budget boundaries, the system deterministically refuses generation, issuing exact causal explanations and recovery recommendations rather than hallucinating unsafe alternatives.
+Optimal meal schedule across a planning horizon of $T$ meals:
+
+$$M^* = [r^*(1), r^*(2), \dots, r^*(T)], \quad r^*(t) \in R$$
+
+Minimal supplemental grocery replenishment list:
+
+$$B^* = \bigcup_{t=1}^{T} \big(\text{Req}(r^*(t)) \setminus I_t\big)$$
+
+This is the set of missing ingredients required by scheduled recipes that the current inventory $I_t$ cannot fulfill.
+
+---
+
+### C. CONSTRAINTS (Safety & Operational Constraints)
+
+**Deontic Allergen Safety Guardrail (hard constraint, strictly mandatory):**
+
+$$\text{Allergens}_{\text{family}} = \bigcup_{u \in U} \text{Allergens}(u)$$
+
+$$\text{Req}(r) \cap \text{Allergens}_{\text{family}} = \emptyset$$
+
+The suggested recipe must never contain any ingredient allergenic to any participating family member.
+
+**Mandatory Dietary & Cultural Restrictions:**
+
+$$\forall u \in U:\; \text{Req}(r) \subseteq \text{AllowedIngredients}(\text{Diet}(u))$$
+
+**Physical Freshness & Viability Constraint:**
+
+$$\Delta t_{\text{eff}}(i) > 0$$
+
+Ingredients with non-positive effective shelf life are strictly prohibited.
+
+---
+
+### D. OUTPUT (Explicit System Deliverables)
+
+* **Chronological Cooking Schedule:** explicit execution sequence (cook first, cook later) determined by real-time effective shelf life.
+* **Minimalist Shopping List:** purchasing recommendation limited strictly to essential missing ingredients required to complete the multi-meal chain without surplus.
+* **Status Reporting & Deterministic Safe Refusal (`SAFE_REFUSAL`):** when no recipe satisfies both allergen safety and budget boundaries, the system deterministically refuses generation, issuing exact causal explanations and recovery recommendations rather than hallucinating unsafe alternatives.
 
 ---
 
@@ -102,9 +145,7 @@ To transform this ambiguous problem into a deterministic computational system, C
   * **Inventory & Compartment Management:** Track ingredient quantities, storage compartments (fridge, freezer, pantry), opened status, and expiration dates.
   * **Dynamic Expiry Prioritization:** Automatically flag soon-to-expire ingredients and rank recipes using an Earliest-Deadline-First (EDF) rescue score.
   * **Safety & Budget Guardrails:** Enforce strict allergen exclusion (hard rules) and budget penalties while providing safe refusal fallbacks when no valid dish exists.
-* **Formal Problem Formulation ($Given \rightarrow Find \rightarrow Output$):**
-  * **Given:** Inventory set $I = \{i_1, \dots, i_N\}$ where each item $i_k = \langle \text{id}_k, q_k, D_k^{\text{exp}}, C_k, O_k \rangle$ with biochemical decay factors ($k_{\text{temp}} \in \{1.0, 0.2\}$, $k_{\text{ethylene}} \in \{0.5, 1.0\}$, opened duration $T_{\text{opened}}$); user profiles $U$ with $\text{Allergens}(u)$ and $\text{HealthRisk}(u)$; recipe base $R$; and planning horizon $T$.
-  * **Find & Output:** Optimal meal schedule $M^* = \langle r(1), \dots, r(T) \rangle$ and minimal supplementary shopping list $B^* \subseteq \bigcup_{t=1..T} (\text{Req}(r(t)) \setminus I_t)$ driving $\text{WasteCost} \rightarrow 0$.
+The formal problem formulation ($\text{Given} \rightarrow \text{Find} \rightarrow \text{Output}$) remains as specified in Section 1.3, scoped to the MVP features above.
 
 ---
 
@@ -112,16 +153,16 @@ To transform this ambiguous problem into a deterministic computational system, C
 
 1.  **Decomposition:** Deconstructs the overall system into four decoupled sub-problems with strictly defined I/O contracts:
     *   **SP1 (Input Normalization & Missing Expiry Imputation):** Transforms manual entries and natural language text into standardized ingredient records and auto-imputes default shelf-lives.
-    *   **SP2 (Dynamic Shelf-Life & EDF Urgency Modeling):** Calculates true effective shelf-life based on storage compartment, packaging status, and ethylene exposure, converting them into Earliest-Deadline-First urgency weights (w_i).
+    *   **SP2 (Dynamic Shelf-Life & EDF Urgency Modeling):** Calculates true effective shelf-life based on storage compartment, packaging status, and ethylene exposure, converting them into Earliest-Deadline-First urgency weights ($w_i$).
     *   **SP3 (Biometric & Dietary Constraint Filtering):** Applies Constraint Satisfaction Problem (CSP) techniques to eliminate allergen-violating recipes and penalize chronic health contraindications.
     *   **SP4 (Multi-Meal Knapsack Scheduling):** Employs an optimization algorithm to schedule a sequence of T meals, maximizing near-expiry inventory rescue while minimizing supplemental purchasing costs.
 
 2.  **Pattern Recognition:**
-    *   *Food Degradation Patterns:* Leafy greens decay within 2–3 days; ethylene-producing fruits (e.g., bananas, apples) double the spoilage rate of adjacent sensitive greens (k_eth = 0.5); items stored in incorrect compartments spoil up to 5 times faster (k_temp = 0.2).
+    *   *Food Degradation Patterns:* Leafy greens decay within 2–3 days; ethylene-producing fruits (e.g., bananas, apples) double the spoilage rate of adjacent sensitive greens ($k_{\text{eth}} = 0.5$); items stored in incorrect compartments spoil up to 5 times faster ($k_{\text{temp}} = 0.2$).
 
 3.  **Abstraction:**
     *   *Omit:* Barcodes, vendor brand trademarks, packaging artwork, and decorative plating aesthetics.
-    *   *Retain:* Canonical ingredient identifier id_i, mass/quantity q_i, remaining effective days Δt_eff(i), allergen classifications Allergens, and health contraindication factor HealthFactor.
+    *   *Retain:* canonical ingredient identifier $id_i$, mass or quantity $q_i$, remaining effective days $\Delta t_{\text{eff}}(i)$, allergen classifications $\text{Allergens}$, and health contraindication factor $\text{HealthFactor}$.
 
 4.  **Algorithm Design:**
     *   Designs a multi-phase deterministic execution pipeline ensuring local execution latency < 15 ms, completely decoupled from LLM latency or hallucination risks within the decision-making loop.
@@ -130,16 +171,14 @@ To transform this ambiguous problem into a deterministic computational system, C
 
 ## 2. Feature Specification
 
-
-
 | ID | Feature Name | Description | Expected Functionality |
 | :--- | :--- | :--- | :--- |
 | **F01** | **Food Entry** | Allows users to input newly purchased or existing ingredients into the digital refrigerator inventory. | - **Manual Entry:** Input ingredient name, quantity, nominal expiry date, storage compartment, and opened state.<br>- **Receipt OCR (Planned):** Parse grocery receipts automatically to batch-populate inventory items. |
 | **F02** | **Fridge Management** | Maintains the real-time state of the refrigerator inventory across meal planning cycles. | - Display, edit, and remove stored items.<br>- Automatically deduct used ingredients once a meal is confirmed as cooked. |
-| **F03** | **Expiry Tracking** | Computes effective remaining shelf life and prioritizes soon-to-expire items using Earliest Deadline First (EDF) rescue weights ($w_i$). | - Adjust nominal expiry based on storage compartment ($k_{\text{temp}}$), ethylene exposure ($k_{\text{ethylene}}$), and opened duration ($T_{\text{opened}}$).<br>- Visually highlight urgent ingredients requiring immediate consumption. |
+| **F03** | **Expiry Tracking** | Computes effective remaining shelf life and prioritizes soon-to-expire items using Earliest Deadline First (EDF) rescue weights ($w_i$). | - Adjust nominal expiry based on storage compartment ($k_{\text{temp}}$), ethylene exposure ($k_{\text{eth}}$), and opened duration ($T_{\text{opened}}$).<br>- Visually highlight urgent ingredients requiring immediate consumption. |
 | **F04** | **Meal Guidance** | Generates an optimal time-phased meal schedule ($M^*$) and provides step-by-step cooking instructions. | - Rank feasible recipes from the database ($R_{\text{feasible}}$) using the utility function $U(r)$ to maximize rescue weight while minimizing extra purchases.<br>- Display required ingredients, cooking steps, and preparation time. |
 | **F05** | **Allergy Filtering** | Enforces strict deontic pruning to block any recipe containing ingredients that trigger household allergies. | - **CSP Hard Pruning:** Immediately eliminate any dish before scoring.<br>- Trigger a deterministic `SAFE_REFUSAL` alert if no allergy-safe recipe exists ($R_{\text{feasible}} = \emptyset$). |
-| **F06** | **Dietary & Medical Support** | Applies dietary preferences (e.g., vegetarian) and soft medical risk adjustments (e.g., gout, diabetes) to meal scoring. | - Filter or substitute ingredients based on dietary tags (e.g., replacing fish sauce with soy sauce for vegetarians).<br>- Apply $\text{HealthFactor}(u, r) \in \{0.3, 0.4, 1.0\}$ penalties for chronic conditions and emit medical disclaimer warnings when prompted. |
+| **F06** | **Dietary & Medical Support** | Applies dietary preferences (e.g., vegetarian) and soft medical risk adjustments (e.g., gout, diabetes) to meal scoring. | - Filter or substitute ingredients based on dietary tags (e.g., replacing fish sauce with soy sauce for vegetarians).<br>- Apply $\text{HealthFactor}(u, r)$ penalties for chronic conditions (Gout 0.3, Diabetes 0.4, multiplied across affected members) and emit medical disclaimer warnings when prompted. |
 | **F07** | **Budget Shopping** | Produces a minimal supplementary shopping list ($B^*$) for missing mandatory ingredients within a user-defined budget cap. | - Identify missing ingredients and estimate purchase cost.<br>- Penalize excessive extra shopping via parameter $\lambda = 2.0$ to prevent cascade food waste. |
 | **F08** | **Personal Profiles** | Stores and manages individual household member profiles ($U$) to support multi-person meal planning. | - Configure per-member allergens, health risks, and dietary preferences.<br>- Aggregate constraints across all active household members during scheduling. |
 
@@ -204,6 +243,7 @@ Rather than relying on stochastic Large Language Model (LLM) generation inside t
                                                     v
                                        [Meal Schedule M* + Alerts]
 ```
+
 ### 3.2 Core Engine Pipeline (`src/engine.py`)
 
 #### Phase 1: Decision Substrate and Hard Safety Gate ($O(N + \lvert R \rvert \cdot K)$)
@@ -224,7 +264,7 @@ $$
 \end{cases}
 $$
 
-  Remaining shelf life is mapped to a continuous hyperbolic Earliest-Deadline-First (EDF) urgency weight $w_i \in (0, 10.0]$ with smoothing constant $\epsilon = 0.1$ days:
+  Remaining shelf life is mapped to a continuous hyperbolic Earliest-Deadline-First (EDF) urgency weight $w_i \in (0, 10]$ with smoothing constant $\epsilon = 0.1$ days:
 
 $$
 w_i = \frac{1}{\max(0,\; \Delta t_{\text{eff}}(i)) + \epsilon}, \quad \epsilon = 0.1, \quad w_i \in (0, 10]
@@ -305,7 +345,7 @@ $$
 | :--- | :---: | :--- |
 | **Total Test Cases Executed** | **17** | Covered 6 core functional testing phases |
 | **Test Pass** | **8** | Core happy paths (initial data loading, valid item creation, basic recipe matching, and valid filter execution) passed |
-| **Defects Logged (GitHub Issues)** | **9** | Tracked under Issues **`#13` – `#24`** on repository `zsynostic/Larpers` |
+| **Defects Logged (GitHub Issues)** | **9** | Tracked under Issues **`#13`–`#24`** on repository `zsynostic/Larpers` |
 
 ### 5.3 Critical Defects & Action Plan
 * **Life-Safety Allergen Filter Bypass (Critical, Issue `#20`):** The safety pruning filter (`R_feasible`) failed to block recipes containing *"Trứng gà"* (chicken eggs) when the household profile declared an allergy to *"Trứng"* (eggs) due to substring/synonym matching gaps, posing a critical health safety risk.
