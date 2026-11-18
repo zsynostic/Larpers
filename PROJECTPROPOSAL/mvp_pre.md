@@ -13,5 +13,5 @@
 
 ### 5.3 Critical Defects & Action Plan
 * **Life-Safety Allergen Filter Bypass (Critical — Issue `#20`):** The safety pruning filter (`R_feasible`) failed to block recipes containing *"Trứng gà"* (chicken eggs) when the household profile declared an allergy to *"Trứng"* (eggs) due to substring/synonym matching gaps—posing a critical health safety risk.
-* **Storage Compartment Data Inconsistency (High — Issue `#13`):** The *Add Item* form captures storage compartments ($C_k$) via multi-select checkboxes, whereas the *Edit Item* form uses a single-select dropdown, causing state mismatch and inaccurate decay coefficient ($k_{\text{temp}}$) calculation upon editing.
-* **Resolution Plan:** Developers will prioritize patching Critical Issue `#20` and the remaining logged Issues (`#13`–`#24`) on `dev`, followed by full regression testing prior to the Week 10 final presentation.
+* **Storage Compartment Data Inconsistency (Major — Issue `#24`):** The *Add Item* form captures storage compartments ($C_k$) via multi-select checkboxes (*"Để đúng ngăn"*), whereas the *Edit Item* form uses a single-select dropdown (*"Ngăn để"*), causing state mismatch and inaccurate decay coefficient ($k_{\text{temp}}$) calculation upon editing.
+* **Resolution Plan:** Developers will prioritize patching Critical Issue `#20` and Major Issue `#24` alongside the remaining logged Issues (`#13`–`#23`) on `dev`, followed by full regression testing prior to the Week 10 final presentation.
