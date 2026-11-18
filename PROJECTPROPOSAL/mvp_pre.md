@@ -246,7 +246,9 @@ Rather than relying on stochastic Large Language Model (LLM) generation inside t
 
 ### 3.2 Core Engine Pipeline (`src/engine.py`)
 
-#### Phase 1: Decision Substrate and Hard Safety Gate ($O(N + \lvert R \rvert \cdot K)$)
+#### Phase 1: Decision Substrate and Hard Safety Gate
+
+Runtime: $O(N + \lvert R \rvert \cdot K)$. The phase executes:
 
 * **SP1: Input Normalization and Missing Data Imputation.** Transforms structured manual form entries and parsed NL command tuples `(name, quantity, unit, expiry_date)` into canonical representations. `SP1` strips Vietnamese diacritics for matching (`normalize_name("Cá") = "ca"` vs `normalize_name("Cà chua") = "ca chua"`, so fish never matches tomato) and unifies unit aliases (`"gam"` = `"g"`, `"qua"` = `"quả"`). When fresh items lack an explicit expiration date ($D_i^{\text{exp}} = \text{null}$), `SP1` imputes a deterministic baseline shelf life conditioned on food category and storage compartment (`rau`, `thit`, `sua`, `trung`):
 
@@ -278,7 +280,9 @@ $$
 
   If overlapping constraints reduce $R_{\text{feasible}}$ to $\emptyset$, `SP3` attempts relaxation strictly within optional garnishes $Opt(r)$ before returning a structured `SAFE_REFUSAL` payload (`status`, `reason`, `suggestion`).
 
-#### Phase 2: Iterative Multi-Meal Scheduling (`SP4`, $O(T \cdot \lvert R_f \rvert \cdot \log \lvert R_f \rvert)$)
+#### Phase 2: Iterative Multi-Meal Scheduling
+
+Runtime: $O(T \cdot \lvert R_f \rvert \cdot \log \lvert R_f \rvert)$. The phase executes:
 
 * **Modified Knapsack Utility Scoring:** Evaluates each safe recipe $r \in R_{\text{feasible}}$ at meal step $t$ using urgency rescue rewards, a missing-ingredient shopping penalty ($\lambda = 2.0$), and multiplicative clinical risk demotions (per-member factors: Gout 0.3, Type 2 Diabetes 0.4, multiplied across all affected members):
 
