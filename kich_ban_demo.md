@@ -1,4 +1,4 @@
-# Kịch bản Demo 5 phút — Tủ Lạnh Thông Minh
+# Kịch bản Demo 5 phút — ChefGuard
 
 > Kịch bản trình diễn dành cho bản demo Streamlit (`app_fixed.py`).
 > Dữ liệu demo khớp Slide 8: Cà chua (2 ngày), Hành lá (1 ngày), Đậu phụ (3 ngày), Trứng (5 ngày).
@@ -26,7 +26,7 @@
 |------|-----------|----------|----------|
 | 1 | 0:00 – 0:30 | Mở đầu: vấn đề lãng phí thực phẩm | Header hero + 3 ô số liệu |
 | 2 | 0:30 – 1:10 | Hồ sơ người dùng: dị ứng + bệnh nền | Tab "Hồ sơ người dùng" |
-| 3 | 1:10 – 2:10 | Tủ lạnh thông minh: hạn thực tế + cảnh báo | Tab "Tủ lạnh thông minh" |
+| 3 | 1:10 – 2:10 | ChefGuard: hạn thực tế + cảnh báo | Tab "ChefGuard" |
 | 4 | 2:10 – 3:25 | Gợi ý nấu ăn + trừ nguyên liệu tự động (ĐIỂM NHẤN) | Tab "Gợi ý nấu ăn" |
 | 5 | 3:25 – 4:05 | Thống kê chống lãng phí | Tab "Thống kê" |
 | 6 | 4:05 – 5:00 | Chat ChefGuard + chốt thông điệp | Sidebar chat |
@@ -40,10 +40,10 @@
 **Thao tác:** đứng ở màn hình chính, KHÔNG bấm gì. Cho khán giả nhìn 3 ô số liệu trên cùng.
 
 **Lời thoại:**
-> "Mỗi gia đình Việt bỏ đi trung bình vài ký thực phẩm mỗi tuần chỉ vì không biết trong tủ còn gì, thứ gì sắp hỏng. Tủ Lạnh Thông Minh giải quyết đúng bài toán đó: quản lý thực phẩm theo hạn sử dụng THỰC TẾ, tự động gợi ý món ăn để GIẢI CỨU đồ sắp hết hạn, và chặn mọi nguy cơ dị ứng cho từng thành viên."
+> "Mỗi gia đình Việt bỏ đi trung bình vài ký thực phẩm mỗi tuần chỉ vì không biết trong tủ còn gì, thứ gì sắp hỏng. ChefGuard giải quyết đúng bài toán đó: quản lý thực phẩm theo hạn sử dụng THỰC TẾ, tự động gợi ý món ăn để GIẢI CỨU đồ sắp hết hạn, và chặn mọi nguy cơ dị ứng cho từng thành viên."
 
 **Màn hình phải thấy:**
-- Hero xanh lá "Tủ Lạnh Thông Minh".
+- Hero xanh lá "ChefGuard".
 - 3 ô số liệu: "Thực phẩm trong tủ: 4 món" · "Cần xử lý khẩn cấp: 2 món" · "Cần dùng sớm: 2 món".
 
 ---
@@ -64,10 +64,10 @@
 
 ---
 
-### Khúc 3 — Tủ lạnh thông minh (1:10 – 2:10)
+### Khúc 3 — ChefGuard (1:10 – 2:10)
 
 **Thao tác (tối đa 60 giây):**
-1. Bấm tab "Tủ lạnh thông minh". Trỏ vào 4 món demo: Cà chua (2 ngày), Hành lá (1 ngày), Đậu phụ (3 ngày), Trứng (5 ngày) — dòng Hành lá nền ĐỎ.
+1. Bấm tab "ChefGuard". Trỏ vào 4 món demo: Cà chua (2 ngày), Hành lá (1 ngày), Đậu phụ (3 ngày), Trứng (5 ngày) — dòng Hành lá nền ĐỎ.
 2. Chỉ vào cột "Hạn thực tế" khác "Hạn bao bì": giải thích công thức effective_expiry.
 3. Mở khung "Thêm thực phẩm mới vào tủ" → nhập "Tôm sú", số lượng 1, đơn vị kg, hạn 5 ngày → bấm "Thêm vào tủ lạnh".
 4. Chỉ vào banner lỗi đỏ xuất hiện: "Cảnh báo dị ứng: Trong tủ đang có Tôm sú (dị ứng Tôm)".
@@ -92,7 +92,7 @@
 5. Ở màn hình chi tiết, CHỜ 2 GIÂY cho khán giả đọc khối xanh: "Đã ghi nhận bữa nấu! Đã trừ N nguyên liệu..." và danh sách chi tiết kiểu:
    - `Cà chua: −2 quả → còn 2 quả`
    - `Hành lá: −1 bó → còn 0 bó`
-6. Bấm "Xong, quay lại gợi ý món" → chuyển ngay sang tab "Tủ lạnh thông minh" → chỉ Cà chua còn 2 quả, Hành lá đã biến mất khỏi bảng.
+6. Bấm "Xong, quay lại gợi ý món" → chuyển ngay sang tab "ChefGuard" → chỉ Cà chua còn 2 quả, Hành lá đã biến mất khỏi bảng.
 
 **Lời thoại:**
 > "Và đây là phần hay nhất. Tôi yêu cầu hệ thống ưu tiên GIẢI CỨU đồ sắp hết hạn. Engine chấm điểm urgency cho từng món — càng gần hết hạn điểm càng cao — rồi chọn món ăn tiêu thụ đúng những nguyên liệu đó, đồng thời loại bỏ mọi món vi phạm dị ứng. Tôi bấm nấu món này NGAY. Nhìn này: hệ thống tự trừ đúng nguyên liệu khỏi tủ, quy đổi đơn vị kg–gram, lít–mililít, và không bao giờ đụng vào đồ đã quá hạn. Giờ quay lại tab tủ lạnh — cà chua còn đúng 2 quả, hành lá đã hết và tự động rút khỏi danh sách. Không một hành động thủ công nào."
@@ -111,7 +111,7 @@
 **Thao tác (tối đa 40 giây):**
 1. Bấm tab "Thống kê". Chỉ 3 ô: "Tổng món đã dùng: N món" · "Tổng món bỏ hỏng: 0" · "Tỷ lệ tiết kiệm: 100%".
 2. Chỉ biểu đồ cột tuần (T2 – CN): cột ngày hôm nay đã cao lên nhờ bữa vừa nấu.
-3. (Tùy thời gian) Về nhanh tab "Tủ lạnh thông minh", chọn Sữa tươi quá hạn → bấm "Đánh dấu bỏ hỏng (hết hạn)" → về lại tab "Thống kê" → cột "Món bỏ hỏng" nhảy lên, tỷ lệ tiết kiệm giảm.
+3. (Tùy thời gian) Về nhanh tab "ChefGuard", chọn Sữa tươi quá hạn → bấm "Đánh dấu bỏ hỏng (hết hạn)" → về lại tab "Thống kê" → cột "Món bỏ hỏng" nhảy lên, tỷ lệ tiết kiệm giảm.
 
 **Lời thoại:**
 > "Mọi bữa nấu và cả việc bỏ hỏng đều tự động ghi vào Thống kê. Biểu đồ tuần cho thấy hành vi tiêu thụ, tỷ lệ tiết kiệm phản ánh đúng mục tiêu chống lãng phí. Vào hết hạn thì phải bỏ — hệ thống ghi nhận minh bạch thay vì giấu."
@@ -130,7 +130,7 @@
 3. Chốt lại, chỉ tay vào hero.
 
 **Lời thoại:**
-> "Cuối cùng, toàn bộ hệ thống điều khiển được bằng tiếng Việt tự nhiên: hỏi 'hôm nay ăn gì' là có thực đơn ngay; bảo 'thêm 1 kg thịt bò' là tủ lạnh tự ghi nhận. Tóm lại: Tủ Lạnh Thông Minh = quản lý hạn thực tế + giải cứu thực phẩm tự động + an toàn dị ứng cho từng người + thống kê minh bạch. Cảm ơn ban giám khảo!"
+> "Cuối cùng, toàn bộ hệ thống điều khiển được bằng tiếng Việt tự nhiên: hỏi 'hôm nay ăn gì' là có thực đơn ngay; bảo 'thêm 1 kg thịt bò' là tủ lạnh tự ghi nhận. Tóm lại: ChefGuard = quản lý hạn thực tế + giải cứu thực phẩm tự động + an toàn dị ứng cho từng người + thống kê minh bạch. Cảm ơn ban giám khảo!"
 
 **Màn hình phải thấy:**
 - Bong bóng chat xanh phản hồi trong sidebar.

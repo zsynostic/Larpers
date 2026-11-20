@@ -115,35 +115,37 @@ class ChefGuardNLRouter:
         }
 
     def _call_or_mock_engine(self, inventory, members, recipes) -> Dict[str, Any]:
-        try:
-            from engine import plan_meals
-            results = plan_meals(inventory, members, recipes, T=3)
-            return {"type": "RECOMMENDATION", "data": results, "is_mock": False}
-        except Exception:
-            mock_results = {
-                "status": "SUCCESS",
-                "schedule": [
-                    {
-                        "order": 1,
-                        "dish_name": "Cà chua trứng đậu phụ",
-                        "cooking_time": "25 phút",
-                        "rescued_ingredients": "Cà chua (còn 1 ngày), Đậu phụ (còn 2 ngày)",
-                        "safety": "Allergy-free ✓ Diet-checked (Chay) ✓"
-                    },
-                    {
-                        "order": 2,
-                        "dish_name": "Canh cà chua bắp cải",
-                        "cooking_time": "30 phút",
-                        "rescued_ingredients": "Bắp cải (còn 2 ngày)",
-                        "safety": "Allergy-free ✓"
-                    },
-                    {
-                        "order": 3,
-                        "dish_name": "Trứng chiên hành lá",
-                        "cooking_time": "15 phút",
-                        "rescued_ingredients": "Hành lá (còn 1 ngày), Trứng gà (còn 5 ngày)",
-                        "safety": "Allergy-free ✓"
-                    }
-                ]
+        plan_meals = None
+        # Issue #19: import sai đường dẫn ("from engine import ...") làm router luôn rơi
+        # vào dữ liệu mock, nên chatbot trả về thực đơn trùng món và bỏ qua bộ lọc dị ứng.
+        # Thử đúng module thật trước, chỉ dùng mock khi thật sự không import được.
+        for module_path in ("src.engine", "engine"):
+            try:
+                plan_meals = __import__(module_path, fromlist=["plan_meals"]).plan_meals
+                break
+            except Exception:
+                continue
+
+        if plan_meals is not None and recipes:
+            try:
+                results = plan_meals(inventory, members, recipes, T=3)
+                return {"type": "RECOMMENDATION", "data": results, "is_mock": False}
+            except Exception:
+                pass
+
+        if plan_meals is not None and not recipes:
+            return {
+                "type": "TEXT",
+                "reply": (
+                    "ChefGuard chưa tải được danh sách công thức nên chưa lập được thực đơn. "
+                    "Bạn kiểm tra giúp file `data/recipes.json` nhé!"
+                ),
             }
-            return {"type": "RECOMMENDATION", "data": mock_results, "is_mock": True}
+
+        return {
+            "type": "TEXT",
+            "reply": (
+                "ChefGuard chưa lập được thực đơn vì module engine không phản hồi. "
+                "Bạn thử tải lại trang, hoặc kiểm tra `src/engine.py` và `data/recipes.json` nhé!"
+            ),
+        }

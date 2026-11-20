@@ -342,7 +342,7 @@ try:
 except Exception:
     pass
 
-st.set_page_config(page_title="Tủ Lạnh Thông Minh", page_icon="🥬", layout="wide")
+st.set_page_config(page_title="ChefGuard", page_icon="🥬", layout="wide")
 
 # =====================================================================
 # CẤU HÌNH & TỪ ĐIỂN HIỂN THỊ
@@ -360,6 +360,34 @@ CATEGORIES = [
     "Sữa & chế phẩm", "Trứng", "Đồ khô", "Khác"
 ]
 COMPARTMENTS = ["Ngăn mát", "Ngăn đông", "Ngăn rau củ", "Cửa tủ"]
+
+# Issue #24: mỗi danh mục có một ngăn chuẩn. Form Thêm và form Sửa dùng chung
+# bảng này để hệ thống tự đối chiếu đúng/sai ngăn thay vì bắt người dùng tự đánh giá.
+COMPARTMENT_FOR_CATEGORY = {
+    "Rau củ": "Ngăn rau củ",
+    "Trái cây": "Ngăn rau củ",
+    "Thịt": "Ngăn đông",
+    "Cá & hải sản": "Ngăn đông",
+    "Sữa & chế phẩm": "Ngăn mát",
+    "Trứng": "Ngăn mát",
+    "Đồ khô": "Cửa tủ",
+    "Khác": "Ngăn mát",
+}
+
+
+def suggested_compartment(category: str) -> str:
+    """Ngăn chuẩn theo danh mục thực phẩm."""
+    return COMPARTMENT_FOR_CATEGORY.get(str(category or "Khác"), "Ngăn mát")
+
+
+def compartment_is_correct(category: str, compartment: str) -> bool:
+    """Đúng ngăn khi để đúng ngăn chuẩn; rau củ để ngăn mát vẫn chấp nhận được."""
+    want = suggested_compartment(category)
+    got = str(compartment or "").strip()
+    if got == want:
+        return True
+    return want == "Ngăn rau củ" and got == "Ngăn mát"
+
 CATEGORY_TO_ENGINE = {
     "Rau củ": "rau",
     "Trái cây": "rau",
@@ -620,11 +648,32 @@ div[data-testid="stMetric"] {
 .stApp .legend-red { background: #fee2e2; color: #991b1b; }
 .stApp .legend-yellow { background: #fef3c7; color: #92400e; }
 .stApp .legend-green { background: #dcfce7; color: #166534; }
-/* FIX VIỆC 1: ẩn chữ tiếng Anh mặc định của Streamlit (Deploy, Main menu) */
-[data-testid="stToolbar"] { display: none !important; }
-[data-testid="stDeployButton"] { display: none !important; }
-[data-testid="stMainMenu"] { display: none !important; }
-header[data-testid="stHeader"] button { display: none !important; }
+/* FIX VIỆC 1 + Issue #13: ẩn chữ tiếng Anh mặc định của Streamlit (Deploy, Main menu)
+   nhưng KHÔNG ẩn cả stToolbar. Nút mở lại thanh bên nằm trong stToolbar
+   (stToolbarActions -> stExpandSidebarButton), nếu ẩn cả thanh công cụ thì thu gọn
+   khung chat "Hỏi ChefGuard" xong là kẹt, phải xoá cache mới mở lại được. */
+[data-testid="stAppDeployButton"],
+[data-testid="stDeployButton"],
+[data-testid="stMainMenu"],
+[data-testid="stStatusWidget"] { display: none !important; }
+
+/* Luôn giữ nút thu gọn / mở rộng thanh bên, kể cả khi thanh bên đã thu gọn */
+[data-testid="stSidebarCollapseButton"],
+[data-testid="stExpandSidebarButton"],
+[data-testid="stSidebarCollapsedControl"],
+[data-testid="collapsedControl"] {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    z-index: 1000000 !important;
+}
+[data-testid="stExpandSidebarButton"] {
+    background: #ffffff !important;
+    border: 1px solid var(--line) !important;
+    border-radius: 10px !important;
+    color: var(--green-dark) !important;
+}
 
 @media (max-width: 700px) { .hero-emoji { display: none; } }
 </style>
@@ -1165,21 +1214,25 @@ if "inventory" not in st.session_state:
         {
             "name": "Cà chua", "quantity": 4.0, "unit": "quả",
             "expiry_date": _today + timedelta(days=2), "category": "Rau củ",
+            "compartment": "Ngăn rau củ",
             "opened": False, "correct_compartment": True, "near_ethylene": False,
         },
         {
             "name": "Hành lá", "quantity": 1.0, "unit": "bó",
             "expiry_date": _today + timedelta(days=1), "category": "Rau củ",
+            "compartment": "Ngăn rau củ",
             "opened": False, "correct_compartment": True, "near_ethylene": False,
         },
         {
             "name": "Đậu phụ", "quantity": 3.0, "unit": "bìa",
             "expiry_date": _today + timedelta(days=3), "category": "Đồ khô",
+            "compartment": "Cửa tủ",
             "opened": False, "correct_compartment": True, "near_ethylene": False,
         },
         {
             "name": "Trứng", "quantity": 6.0, "unit": "quả",
             "expiry_date": _today + timedelta(days=5), "category": "Trứng",
+            "compartment": "Ngăn mát",
             "opened": False, "correct_compartment": True, "near_ethylene": False,
         },
     ]
@@ -1292,7 +1345,7 @@ def allergy_warnings():
 st.markdown("""
 <div class="hero">
   <div>
-    <h1>🥬 Tủ Lạnh Thông Minh</h1>
+    <h1>🥬 ChefGuard</h1>
     <p>Quản lý thực phẩm thông minh · Hạn chế lãng phí · Ăn uống an toàn</p>
   </div>
   <div class="hero-emoji">🥕🍅🥬🍋🥛</div>
@@ -1338,8 +1391,9 @@ if send_chat and chat_input.strip():
         router = ChefGuardNLRouter()
         resp = router.route_and_respond(
             query=user_q,
-            inventory=st.session_state.inventory,
+            inventory=[to_engine_item(x) for x in st.session_state.inventory],
             members=members_now,
+            recipes=_cached_recipes() or None,
         )
         rtype = resp.get("type", "TEXT")
         if rtype == "ADD_ITEM" and resp.get("item"):
@@ -1390,7 +1444,7 @@ for msg in reversed(st.session_state.chat_history[-3:]):
 
 profile_tab, fridge_tab, cook_tab, stats_tab = st.tabs([
     "👤 Hồ sơ người dùng",
-    "🥗 Tủ lạnh thông minh",
+    "🧊 ChefGuard",
     "🍳 Gợi ý nấu ăn",
     "📊 Thống kê"
 ])
@@ -1614,8 +1668,8 @@ with profile_tab:
 # TAB 2: TỦ LẠNH THÔNG MINH
 # =====================================================================
 with fridge_tab:
-    st.subheader("Tủ lạnh thông minh")
-    st.caption("Quản lý thực phẩm và tính hạn sử dụng thực tế (effective_expiry) theo điều kiện bảo quản.")
+    st.subheader("ChefGuard")
+    st.caption("Quản lý thực phẩm và tính hạn sử dụng thực tế theo điều kiện bảo quản.")
 
     with st.expander("➕ Thêm thực phẩm mới vào tủ", expanded=len(st.session_state.inventory) == 0):
         with st.form("add_food_form", clear_on_submit=True):
@@ -1648,10 +1702,23 @@ with fridge_tab:
                     label_visibility="collapsed"
                 )
             with cell("Điều kiện bảo quản"):
-                c_op, c_cp, c_et = st.columns(3)
+                # Issue #24: form Thêm dùng đúng bộ trường của form Sửa (có "Ngăn để").
+                # Hệ thống tự đối chiếu ngăn chuẩn theo danh mục, người dùng không phải tự đoán.
+                add_comp = st.selectbox(
+                    "Ngăn để",
+                    COMPARTMENTS,
+                    index=COMPARTMENTS.index(suggested_compartment(category)),
+                    label_visibility="collapsed",
+                )
+                c_op, c_et = st.columns(2)
                 opened = c_op.checkbox("Đã mở nắp / cắt", value=False)
-                correct_compartment = c_cp.checkbox("Để đúng ngăn", value=True)
                 near_ethylene = c_et.checkbox("Để cạnh chuối/táo", value=False)
+                correct_compartment = compartment_is_correct(category, add_comp)
+                st.caption(
+                    "Ngăn chuẩn theo danh mục: "
+                    + ", ".join(f"{c} → {suggested_compartment(c)}" for c in ("Rau củ", "Thịt", "Sữa & chế phẩm", "Đồ khô"))
+                    + ". Hệ thống tự chấm đúng/sai ngăn khi lưu."
+                )
             st.markdown('<div class="table-gap"></div>', unsafe_allow_html=True)
             add_food = st.form_submit_button("➕ Thêm vào tủ lạnh", use_container_width=True)
 
@@ -1667,6 +1734,7 @@ with fridge_tab:
                     "unit": unit,
                     "expiry_date": expiry_date,
                     "category": category,
+                    "compartment": add_comp,
                     "opened": opened,
                     "correct_compartment": correct_compartment,
                     "near_ethylene": near_ethylene,
@@ -1723,6 +1791,7 @@ with fridge_tab:
                 "Đơn vị": item["unit"],
                 "Hạn bao bì": item["expiry_date"].strftime("%d/%m/%Y"),
                 "Hạn thực tế": remaining,
+                "Ngăn để": item.get("compartment") or suggested_compartment(item.get("category", "Khác")),
                 "Trạng thái": status,
             })
 
@@ -1768,10 +1837,28 @@ with fridge_tab:
             with cell("Hạn sử dụng"):
                 f_exp = st.date_input("Hạn sử dụng", value=editing["expiry_date"], label_visibility="collapsed")
             with cell("Ngăn để"):
+                # Issue #24: form Sửa giữ đủ trạng thái bảo quản như form Thêm
                 f_comp = st.selectbox("Ngăn để", COMPARTMENTS,
-                                      index=COMPARTMENTS.index(editing.get("compartment", "Ngăn mát"))
-                                      if editing.get("compartment", "Ngăn mát") in COMPARTMENTS else 0,
+                                      index=COMPARTMENTS.index(editing.get("compartment") or suggested_compartment(f_cat))
+                                      if (editing.get("compartment") or suggested_compartment(f_cat)) in COMPARTMENTS else 0,
                                       label_visibility="collapsed")
+                e_op, e_et = st.columns(2)
+                f_opened = e_op.checkbox(
+                    "Đã mở nắp / cắt",
+                    value=bool(editing.get("opened", False)),
+                    key=f"edit_opened_{edit_choices[chosen_edit]}",
+                )
+                f_near_eth = e_et.checkbox(
+                    "Để cạnh chuối/táo",
+                    value=bool(editing.get("near_ethylene", False)),
+                    key=f"edit_eth_{edit_choices[chosen_edit]}",
+                )
+                f_correct = compartment_is_correct(f_cat, f_comp)
+                st.caption(
+                    "Ngăn chuẩn theo danh mục: "
+                    + ", ".join(f"{c} → {suggested_compartment(c)}" for c in ("Rau củ", "Thịt", "Sữa & chế phẩm", "Đồ khô"))
+                    + ". Hệ thống tự chấm đúng/sai ngăn khi lưu."
+                )
             st.markdown('<div class="table-gap"></div>', unsafe_allow_html=True)
             save_food = st.form_submit_button("💾 Lưu thay đổi", use_container_width=True)
         if save_food:
@@ -1779,7 +1866,11 @@ with fridge_tab:
                 st.error("⚠️ Lỗi nhập liệu: Bạn chưa nhập tên thực phẩm.")
             else:
                 editing.update({"name": f_name.strip(), "quantity": f_qty, "unit": f_unit,
-                                "expiry_date": f_exp, "category": f_cat, "compartment": f_comp})
+                                "expiry_date": f_exp, "category": f_cat,
+                                "compartment": f_comp,
+                                "opened": f_opened,
+                                "near_ethylene": f_near_eth,
+                                "correct_compartment": f_correct})
                 queue_toast(f"Đã cập nhật {f_name.strip()}!", "✏️", "update", f_name.strip())
                 st.rerun()
 
@@ -1845,7 +1936,7 @@ with cook_tab:
                 )
                 st.caption(
                     f"🧺 Công thức cần: {needed_txt}. "
-                    "Hãy so sánh với tên thực phẩm trong tab 'Tủ lạnh thông minh' để hệ thống nhận diện được."
+                    "Hãy so sánh với tên thực phẩm trong tab 'ChefGuard' để hệ thống nhận diện được."
                 )
         st.subheader(f"👩‍🍳 {cooking['title']}")
         if data.get("status") != "OK":
@@ -2053,10 +2144,39 @@ with stats_tab:
             })
 
         chart_df = pd.DataFrame(chart_rows).set_index("Ngày trong tuần")
+        # Issue #22: st.bar_chart sắp trục x theo alphabet nên "CN (22/11)" nhảy lên đầu.
+        # Vẽ bằng Altair với sort cố định để trục luôn đúng thứ tự T2 -> CN.
+        week_order = [f"{DAYS_VN[i]} ({d.strftime('%d/%m')})" for i, d in enumerate(week_dates)]
         try:
-            st.bar_chart(chart_df, color=["#28745a", "#dc2626"], height=340)
-        except TypeError:
-            # FIX 5: bản Streamlit cũ không nhận list màu cho nhiều chuỗi dữ liệu
+            import altair as alt
+
+            long_df = chart_df.reset_index().melt(
+                id_vars="Ngày trong tuần",
+                value_vars=["Món đã dùng", "Món bỏ hỏng"],
+                var_name="Loại",
+                value_name="Số món",
+            )
+            chart = (
+                alt.Chart(long_df)
+                .mark_bar()
+                .encode(
+                    x=alt.X("Ngày trong tuần:N", sort=week_order, title="Ngày trong tuần"),
+                    y=alt.Y("Số món:Q", title="Số món"),
+                    color=alt.Color(
+                        "Loại:N",
+                        scale=alt.Scale(
+                            domain=["Món đã dùng", "Món bỏ hỏng"],
+                            range=["#28745a", "#dc2626"],
+                        ),
+                        title="Loại",
+                    ),
+                    xOffset="Loại:N",
+                    tooltip=["Ngày trong tuần", "Loại", "Số món"],
+                )
+                .properties(height=340)
+            )
+            st.altair_chart(chart, use_container_width=True)
+        except Exception:
             st.bar_chart(chart_df, height=340)
 
         st.markdown("#### Nhật ký hoạt động gần đây")
@@ -2072,4 +2192,4 @@ with stats_tab:
         st.markdown(html_table(log_df), unsafe_allow_html=True)
 
 st.divider()
-st.caption("Tủ Lạnh Thông Minh · Phiên bản trình diễn hệ thống quản lý thực phẩm & gợi ý nấu ăn an toàn.")
+st.caption("ChefGuard · Hệ thống quản lý thực phẩm & gợi ý nấu ăn an toàn.")

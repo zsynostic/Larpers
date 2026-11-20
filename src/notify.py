@@ -44,22 +44,36 @@ def render_expiry_banners(inventory_list: list):
 
 def check_and_toast_allergy(item_name: str, members_list: list = None):
     """
-    Việc 1: Thêm món trùng dị ứng trong gia đình -> Toast đỏ + liệt kê tên thành viên
+    Việc 1: Thêm món trùng dị ứng trong gia đình -> Toast đỏ + liệt kê tên thành viên.
+    Issue #20: dùng so khớp theo nhóm dị nguyên của engine ("Trứng" chặn "Trứng gà")
+    thay cho so khớp chuỗi con, để cảnh báo khớp với bộ lọc an toàn của tab Gợi ý.
     """
     if not members_list:
         return False
 
-    name_clean = item_name.lower().strip()
+    try:
+        from src.engine import matches_allergen
+    except Exception:
+        matches_allergen = None
+
+    name_clean = str(item_name or "").strip().lower()
     affected = []
 
     for m in members_list:
         m_name = m.get("name", "Thành viên")
-        allergies = m.get("allergies", [])
+        allergies = list(m.get("allergies", [])) + list(m.get("allergens", []))
         for a in allergies:
-            a_clean = a.lower().strip()
-            if a_clean and a_clean != "khác":
-                if a_clean in name_clean or name_clean in a_clean:
-                    affected.append(f"{m_name} (dị ứng {a})")
+            a_clean = str(a or "").strip().lower()
+            if not a_clean or a_clean == "khác":
+                continue
+            if matches_allergen is not None:
+                hit = matches_allergen(item_name, a)
+            else:
+                hit = a_clean in name_clean or name_clean in a_clean
+            if hit:
+                entry = f"{m_name} (dị ứng {a})"
+                if entry not in affected:
+                    affected.append(entry)
 
     if affected:
         st.toast(
@@ -71,11 +85,11 @@ def check_and_toast_allergy(item_name: str, members_list: list = None):
 
 
 def notify_action(action_type: str, item_name: str, members_list: list = None):
-    """Việc 1: Bắn 4 loại toast thông báo thao tác"""
+    """Việc 1: kiểm tra dị ứng sau thao tác.
+
+    Issue #14: KHÔNG tự bắn toast xác nhận ở đây nữa. app_demo.py đã bắn toast
+    xác nhận qua queue_toast(), nên bắn thêm ở đây sẽ ra 2 toast trùng nhau.
+    Hàm này chỉ còn nhiệm vụ cảnh báo dị ứng khi thêm món.
+    """
     if action_type == "add":
-        st.toast(f"✅ Đã thêm '{item_name}' vào tủ lạnh!", icon="🥦")
         check_and_toast_allergy(item_name, members_list)
-    elif action_type == "delete":
-        st.toast(f"🗑️ Đã xoá '{item_name}' khỏi tủ lạnh!", icon="🟠")
-    elif action_type == "update":
-        st.toast(f"✏️ Đã cập nhật '{item_name}' thành công!", icon="🔄")

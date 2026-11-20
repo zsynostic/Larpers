@@ -38,6 +38,111 @@ def normalize_name(name: str) -> str:
     return " ".join(no_accent.lower().strip().split())
 
 
+# Nhóm dị nguyên: khai báo "Trứng" phải chặn được mọi biến thể cùng nhóm
+# ("Trứng gà", "Trứng vịt", lòng đỏ...). Khóa và giá trị đều đã bỏ dấu.
+ALLERGEN_GROUPS: dict[str, set[str]] = {
+    "trung": {
+        "trung", "trung ga", "trung vit", "trung cut", "trung chim cut",
+        "long do", "long trang", "long dao", "banh trung",
+    },
+    "sua": {
+        "sua", "sua tuoi", "sua dac", "sua chua", "sua bot", "bot sua",
+        "pho mai", "phomai", "yaourt", "kem", "kem tuoi",
+    },
+    "dau phong": {"dau phong", "lac", "dau phong rang", "bo dau phong", "keo lac"},
+    "dau nanh": {
+        "dau nanh", "dau hu", "dau phu", "tau hu", "dau khuon",
+        "nuoc tuong", "dau tuong", "sua dau nanh", "xi dau",
+    },
+    "lua mi": {
+        "lua mi", "bot mi", "banh mi", "mi y", "pasta", "mi goi",
+        "mi trang", "banh quy", "banh bao",
+    },
+    "tom": {"tom", "tom su", "tom the", "tom hum", "tom kho", "tep", "tep kho"},
+    "cua": {"cua", "cua dong", "cua bien", "cua rang me", "ghe"},
+    "muc": {"muc", "muc ong", "muc kho", "bach tuoc"},
+    "ca": {
+        "ca", "ca thu", "ca loc", "ca hoi", "ca basa", "ca ngu", "ca tre",
+        "ca chinh", "ca trich", "ca kho", "ca hop", "ca vien",
+    },
+}
+
+# Nhóm cha: dị ứng "Hải sản" bao trùm toàn bộ nhóm con.
+ALLERGEN_SUPERGROUPS: dict[str, tuple[str, ...]] = {
+    "hai san": ("tom", "cua", "muc", "ca"),
+}
+
+
+def _accent_tokens(name: str) -> list[str]:
+    """Token còn dấu (chỉ đổi 'đ' -> 'd') để phân biệt 'cá' với 'cà'."""
+    text = unicodedata.normalize("NFC", str(name or "")).replace("đ", "d").replace("Đ", "D")
+    return text.lower().strip().split()
+
+
+def _contains_run(haystack: list[str], needle: list[str]) -> bool:
+    """Cụm token 'needle' nằm trọn trong 'haystack' theo ranh giới từ."""
+    n, h = len(needle), len(haystack)
+    if n == 0 or n > h:
+        return False
+    return any(haystack[i:i + n] == needle for i in range(h - n + 1))
+
+
+def name_matches(name_a: str, name_b: str) -> bool:
+    """
+    So khớp tên nguyên liệu theo cụm từ, có phân biệt dấu:
+    "Trứng gà" khớp "Trứng", "Cá thu" khớp "Cá",
+    nhưng "Cà chua" KHÔNG khớp "Cá" ('cà' khác 'cá').
+    """
+    ta, tb = _accent_tokens(name_a), _accent_tokens(name_b)
+    if not ta or not tb:
+        return False
+    if ta == tb:
+        return True
+    if _contains_run(ta, tb) or _contains_run(tb, ta):
+        return True
+    return normalize_name(name_a) == normalize_name(name_b)
+
+
+def _allergen_keys(allergen: str) -> set[str]:
+    """Mở rộng một dị ứng thành mọi tên trong nhóm (kể cả nhóm cha 'Hải sản')."""
+    base = normalize_name(allergen)
+    keys: set[str] = {base} if base else set()
+    keys |= ALLERGEN_GROUPS.get(base, set())
+    for supergroup, members in ALLERGEN_SUPERGROUPS.items():
+        if base == supergroup or base in members:
+            keys.add(supergroup)
+            for member in members:
+                keys.add(member)
+                keys |= ALLERGEN_GROUPS.get(member, set())
+    return {k for k in keys if k}
+
+
+def matches_allergen(item_name: str, allergen: str) -> bool:
+    """
+    True nếu nguyên liệu thuộc nhóm dị ứng đã khai báo.
+    "Trứng" chặn "Trứng gà"; "Hải sản" chặn "Cá thu", "Tôm sú";
+    "Cá" không chặn "Cà chua" (khác dấu).
+    """
+    if not item_name or not allergen:
+        return False
+    allergen_norm = normalize_name(allergen)
+    if not allergen_norm or allergen_norm == "khac":
+        return False
+
+    item_norm = normalize_name(item_name)
+    item_tokens = item_norm.split()
+
+    for key in _allergen_keys(allergen):
+        if item_norm == key:
+            return True
+        # Từ khóa dài (>= 3 ký tự) khớp theo cụm: "trung" trong "trung ga ta".
+        # Từ khóa ngắn như "ca" bắt buộc khớp đúng để không nhầm "ca chua".
+        if len(key) >= 3 and _contains_run(item_tokens, key.split()):
+            return True
+
+    return name_matches(item_name, allergen)
+
+
 def _extract_req_items(recipe: dict) -> list[dict]:
     """Chuẩn hóa danh sách nguyên liệu bắt buộc Req(r) hỗ trợ cả list[dict] và list[str]."""
     raw_req = recipe.get("req", [])
@@ -98,17 +203,18 @@ def urgency(days: float) -> float:
 def filter_allergens(recipes: list[dict], members: list[dict]) -> list[dict] | dict:
     """
     Lọc cứng các món trùng dị ứng hoặc vi phạm chế độ ăn (chay).
-    So khớp chính xác theo normalize_name() ("Cá" != "Cà chua").
+    Dị ứng so khớp theo nhóm (matches_allergen): "Trứng" chặn "Trứng gà",
+    "Hải sản" chặn "Cá thu"/"Tôm sú", nhưng "Cá" không chặn "Cà chua".
     Nếu còn 0 món -> trả về đúng dict {status, reason, suggestion} như slide OUTPUT 3.
     """
-    family_allergens: set[str] = set()
+    family_allergens: list[str] = []
     require_vegetarian = False
 
     for member in members:
         for allergen in member.get("allergens", []):
             norm_a = normalize_name(allergen)
-            if norm_a:
-                family_allergens.add(norm_a)
+            if norm_a and norm_a != "khac" and allergen not in family_allergens:
+                family_allergens.append(allergen)
         for diet in member.get("diet", []) + member.get("dietary_restrictions", []):
             if normalize_name(diet) in {"chay", "an chay", "vegetarian"}:
                 require_vegetarian = True
@@ -116,9 +222,11 @@ def filter_allergens(recipes: list[dict], members: list[dict]) -> list[dict] | d
     feasible_recipes: list[dict] = []
     for recipe in recipes:
         req_items = _extract_req_items(recipe)
-        req_norms = {it["norm"] for it in req_items}
-
-        if not req_norms.isdisjoint(family_allergens):
+        if any(
+            matches_allergen(item["name"], allergen)
+            for item in req_items
+            for allergen in family_allergens
+        ):
             continue
 
         if require_vegetarian and not _is_recipe_vegetarian(recipe):
@@ -143,10 +251,31 @@ def filter_allergens(recipes: list[dict], members: list[dict]) -> list[dict] | d
     return feasible_recipes
 
 
+def _match_available(
+    req_name: str,
+    available_weights: dict[str, float],
+    available_names: dict[str, str] | None = None,
+) -> str | None:
+    """
+    Tìm khóa tồn kho khớp nhất với nguyên liệu yêu cầu.
+    Ưu tiên trùng khít, sau đó khớp theo cụm từ có dấu ("Trứng gà" <-> "Trứng").
+    """
+    norm = normalize_name(req_name)
+    if norm in available_weights:
+        return norm
+    if not available_names:
+        return None
+    for key, display in available_names.items():
+        if key in available_weights and name_matches(req_name, display):
+            return key
+    return None
+
+
 def score(
     recipe: dict,
     available_weights: dict[str, float],
     members: list[dict],
+    available_names: dict[str, str] | None = None,
 ) -> tuple[float, list[str], list[str]]:
     """
     score(r) = (tong w co san - 2.0 * so mon thieu) * HealthFactor
@@ -157,10 +286,10 @@ def score(
     sum_w_available = 0.0
 
     for item in req_items:
-        norm_name = item["norm"]
-        if norm_name in available_weights:
+        key = _match_available(item["name"], available_weights, available_names)
+        if key is not None:
             available_items.append(item["name"])
-            sum_w_available += available_weights[norm_name]
+            sum_w_available += available_weights[key]
         else:
             missing_items.append(item["name"])
 
@@ -185,19 +314,20 @@ def plan_meals(
 ) -> dict:
     """
     Lập lịch T bữa: lọc an toàn -> tính trọng số -> chọn max -> trừ kho -> tăng 0.5d & tính lại.
+    Mỗi bữa ưu tiên món chưa xuất hiện để thực đơn không trùng lặp.
     Tự động gỡ bỏ các gia vị/nguyên liệu tùy chọn Opt(r) vi phạm dị ứng hoặc chế độ ăn chay.
     """
     feasible = filter_allergens(recipes, members)
     if isinstance(feasible, dict) and feasible.get("status") == "SAFE_REFUSAL":
         return feasible
 
-    # Tập hợp dị nguyên và chế độ chay của gia đình để lọc phần tùy chọn Opt(r)
-    family_allergens = {
-        normalize_name(a)
+    # Tập hợp dị ứng và chế độ chay của gia đình để lọc phần tùy chọn Opt(r)
+    family_allergens = [
+        a
         for m in members
         for a in m.get("allergens", [])
-        if normalize_name(a)
-    }
+        if normalize_name(a) and normalize_name(a) != "khac"
+    ]
     require_veg = any(
         normalize_name(d) in {"chay", "an chay", "vegetarian"}
         for m in members
@@ -208,11 +338,13 @@ def plan_meals(
     schedule: list[dict] = []
     shopping_list: dict[str, dict] = {}
     step_logs: list[dict] = []
+    used_dishes: set[str] = set()
 
     for step in range(T):
         t_curr = step * MEAL_TIME_STEP
 
         available_weights: dict[str, float] = {}
+        available_names: dict[str, str] = {}
         item_eff_days: dict[str, float] = {}
 
         for item in inventory:
@@ -221,11 +353,12 @@ def plan_meals(
                 w = urgency(eff)
                 norm_key = normalize_name(item["name"])
                 item_eff_days[norm_key] = round(eff, 2)
+                available_names[norm_key] = item["name"]
                 available_weights[norm_key] = max(available_weights.get(norm_key, 0.0), w)
 
         candidates = []
         for r in feasible:
-            s, avail, miss = score(r, available_weights, members)
+            s, avail, miss = score(r, available_weights, members, available_names)
             candidates.append({
                 "recipe": r,
                 "score": s,
@@ -233,16 +366,29 @@ def plan_meals(
                 "missing": miss,
             })
 
-        best = max(candidates, key=lambda x: (x["score"], -len(x["missing"])))
+        # Chống trùng món: chỉ xét lại món đã dùng khi không còn lựa chọn khác
+        fresh = [
+            c for c in candidates
+            if normalize_name(c["recipe"]["name"]) not in used_dishes
+        ]
+        pool = fresh or candidates
+        if not pool:
+            break
+
+        best = max(pool, key=lambda x: (x["score"], -len(x["missing"])))
         chosen_recipe = best["recipe"]
+        used_dishes.add(normalize_name(chosen_recipe["name"]))
         req_map = {it["norm"]: it for it in _extract_req_items(chosen_recipe)}
 
         rescued_details = []
         for ing_display in best["available"]:
-            norm_key = normalize_name(ing_display)
-            req_amount = req_map[norm_key]["amount"] if norm_key in req_map else 1.0
+            norm_key = _match_available(ing_display, available_weights, available_names)
+            if norm_key is None:
+                continue
+            req_amount = req_map[normalize_name(ing_display)]["amount"]
             rescued_details.append(
-                f"{ing_display} (còn {item_eff_days[norm_key]}d, w={available_weights[norm_key]:.2f})"
+                f"{ing_display} (còn {item_eff_days.get(norm_key, 0.0)}d, "
+                f"w={available_weights.get(norm_key, 0.0):.2f})"
             )
             for item in inventory:
                 if normalize_name(item["name"]) == norm_key and float(item.get("qty", 1)) > 0:
@@ -265,7 +411,7 @@ def plan_meals(
         for opt_item in chosen_recipe.get("opt", []):
             opt_name = opt_item["name"] if isinstance(opt_item, dict) else str(opt_item)
             opt_norm = normalize_name(opt_name)
-            if opt_norm in family_allergens:
+            if any(matches_allergen(opt_name, a) for a in family_allergens):
                 continue
             if require_veg and opt_norm in NON_VEG_KEYWORDS:
                 continue

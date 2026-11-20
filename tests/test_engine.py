@@ -29,8 +29,9 @@ def test_02_filter_allergens_ca_khong_loai_nham_ca_chua():
     members = [{"name": "An", "allergens": ["Cá"], "diet": []}]
     feasible = filter_allergens(recipes, members)
     names = [r["name"] for r in feasible]
+    # Dị ứng "Cá" phải chặn MỌI món cá, kể cả "Cá thu" (#20), nhưng không chặn "Cà chua".
     assert "Canh cà chua trứng" in names
-    assert "Cá thu sốt cà chua" in names
+    assert "Cá thu sốt cà chua" not in names
     assert "Cá kho tộ" not in names
 
 
@@ -230,3 +231,75 @@ def test_18_hieu_nang_duoi_15ms_va_tinh_xac_dinh_slide_24():
 
     assert res1 == res2
     assert elapsed_ms < 15.0
+
+# =====================================================================
+# HỒI QUY THEO BÁO CÁO QA CỦA DŨNG (issue #20, #21, #18, #19)
+# =====================================================================
+def test_19_di_ung_trung_chan_trung_ga_issue_20():
+    """#20 (Critical): dị ứng 'Trứng' phải chặn 'Trứng gà', 'Trứng vịt', 'lòng đỏ'."""
+    from src.engine import matches_allergen
+
+    assert matches_allergen("Trứng gà", "Trứng") is True
+    assert matches_allergen("Trứng vịt", "Trứng") is True
+    assert matches_allergen("Lòng đỏ trứng", "Trứng") is True
+    assert matches_allergen("Trứng chiên hành", "Trứng") is True
+
+    recipes = [
+        {"name": "Trứng chiên hành", "req": ["Trứng gà", "Hành lá"], "is_vegetarian": True},
+        {"name": "Canh cà chua trứng", "req": ["Cà chua", "Trứng gà"], "is_vegetarian": True},
+        {"name": "Đậu phụ sốt cà chua", "req": ["Đậu phụ", "Cà chua"], "is_vegetarian": True},
+    ]
+    members = [{"name": "Minh", "allergens": ["Trứng"], "diet": []}]
+    feasible = filter_allergens(recipes, members)
+    names = [r["name"] for r in feasible]
+
+    assert names == ["Đậu phụ sốt cà chua"]
+
+
+def test_20_di_ung_hai_san_bao_tron_nhom_con_issue_20():
+    """#20: 'Hải sản' phải chặn Tôm, Cua, Mực, Cá; 'Cá' không chặn 'Cà chua'."""
+    from src.engine import matches_allergen
+
+    for item in ("Tôm sú", "Cua đồng", "Mực ống", "Cá thu"):
+        assert matches_allergen(item, "Hải sản") is True, item
+    assert matches_allergen("Cà chua", "Cá") is False
+    assert matches_allergen("Đậu phụ", "Trứng") is False
+
+
+def test_21_bua_1_uu_tien_hanh_la_va_khong_trung_mon_issue_21():
+    """#21: Bữa 1 phải giải cứu Hành lá (còn 1 ngày) và 3 bữa phải là 3 món khác nhau."""
+    inventory = [
+        {"name": "Cà chua", "category": "rau", "qty": 4.0, "unit": "quả", "d_exp": 2.0},
+        {"name": "Hành lá", "category": "rau", "qty": 1.0, "unit": "bó", "d_exp": 1.0},
+        {"name": "Đậu phụ", "category": "rau", "qty": 3.0, "unit": "bìa", "d_exp": 3.0},
+        {"name": "Trứng", "category": "trung", "qty": 6.0, "unit": "quả", "d_exp": 5.0},
+    ]
+    _, _, recipes = load_json_data()
+    members = [{"name": "An", "allergens": ["Tôm"], "diet": []}]
+
+    res = plan_meals(inventory, members, recipes, T=3)
+    schedule = res["schedule"]
+
+    assert len(schedule) == 3
+    dishes = [m["dish_name"] for m in schedule]
+    assert len(set(dishes)) == 3, f"Bữa ăn bị trùng món: {dishes}"
+
+    rescued_meal_1 = " ".join(schedule[0]["rescued_ingredients"])
+    assert "Hành lá" in rescued_meal_1, f"Bữa 1 không giải cứu Hành lá: {rescued_meal_1}"
+
+
+def test_22_an_toan_di_ung_kong_bi_pha_boi_viec_ghep_ten_issue_20():
+    """Ghép tên theo cụm (#20) không được làm lọt dị nguyên vào thực đơn."""
+    inventory = [
+        {"name": "Trứng", "category": "trung", "qty": 6.0, "d_exp": 1.0},
+        {"name": "Cà chua", "category": "rau", "qty": 4.0, "d_exp": 1.0},
+        {"name": "Hành lá", "category": "rau", "qty": 1.0, "d_exp": 1.0},
+    ]
+    _, _, recipes = load_json_data()
+    members = [{"name": "Minh", "allergens": ["Trứng"], "diet": []}]
+
+    res = plan_meals(inventory, members, recipes, T=3)
+    assert res["status"] == "OK"
+    for meal in res["schedule"]:
+        assert "trứng" not in normalize_name(meal["dish_name"]), meal["dish_name"]
+        assert not any("trứng" in normalize_name(i) for i in meal["rescued_ingredients"])
